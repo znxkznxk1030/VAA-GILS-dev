@@ -67,6 +67,11 @@ description: 대한산업공학회지 투고 원고 paper/jkiie_submit_body.docx
 - **빗금으로 이어진 낱말**: "Inbound/outbound/compound", "(compound/outbound/destination/door)"는 한 낱말로 취급되어 좁은 열에서 글자 중간에 끊겼다. 빗금 뒤에 폭 없는 공백(U+200B)을 넣어 빗금 뒤에서만 줄이 바뀌게 한다(tex는 `\slash`).
 - **그림 교체**: `word/media/imageN.png`를 같은 픽셀 크기로 바꾸면 `wp:extent`를 고칠 필요가 없다. 비율이 달라지면 `cx/cy`를 함께 고친다.
 
+- **익명화**: 학회는 저자 정보 제거를 요구한다. Word는 저장할 때마다 `docProps/core.xml`의 `cp:lastModifiedBy`에 사용자 이름을 쓰고, 연구실 양식에서 만든 답변서에는 양식 작성자의 이름이 남아 있었다. `docx_lib.save`가 작성자 필드를 비우고 `w:removePersonalInformation`(저장 시 개인 정보 제거)을 넣는다. 답변서 생성 스크립트도 같은 처리를 한다. `check_format.py`가 문서 속성, 이메일, 로컬 경로를 검사한다.
+- **표 행 분할**: 행에 `w:cantSplit`이 없으면 쪽 끝에서 한 행이 위아래로 나뉜다(Table 1 마지막 행의 "dates"만 다음 쪽으로 넘어간 일). 새 표의 모든 행에 넣고, 표 아래 주석이나 아래쪽 캡션은 마지막 행 문단의 `keepNext`로 묶는다. 표 위 캡션(`TableCaption`)은 스타일에 `keepNext`가 있다.
+- **공백 보존**: 앞이나 뒤에 공백이 있는 `w:t`에 `xml:space="preserve"`가 없으면 Word가 공백을 지워 "5.3절).최적성이"처럼 붙는다. `docx_lib.save`가 자동으로 붙이고 `check_format.py`가 검사한다.
+- **ZIP 폴더 항목**: 폴더 항목이 있는 docx는 클라우드에서 열기에 실패할 수 있다. `docx_lib.save`는 폴더 항목을 쓰지 않는다.
+
 ## 이 스킬이 다루지 않는 것
 
 - 내용 수정의 판단(어떤 문장을 쓸지)은 각 심사 의견의 계획 문서(`docs/revision_drafts/`)를 따른다.

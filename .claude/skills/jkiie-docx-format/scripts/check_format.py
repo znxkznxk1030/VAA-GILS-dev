@@ -35,7 +35,7 @@ def ppr(p):
 
 
 def main(path, show_all=False):
-    _, _, d = load(path)
+    z, files, d = load(path)
     findings = defaultdict(list)
     add = lambda rule, ex: findings[rule].append(ex)
     spans = [(m.start(), m.end()) for m in TABLE.finditer(d)]
@@ -157,6 +157,28 @@ def main(path, show_all=False):
             add(f'{word} 번호가 순서대로가 아님', str(main_nums))
     seq(table_caps, 'Table')
     seq(fig_caps, 'Figure')
+    # ---- package: anonymity, whitespace, table rows
+    core = files['docProps/core.xml'].decode('utf-8')
+    for tag in ('dc:creator', 'cp:lastModifiedBy'):
+        m = re.search(f'<{tag}>([^<]+)</{tag}>', core)
+        if m:
+            add('문서 속성에 작성자 정보가 남아 있음(익명화)', f'{tag} = {m.group(1)}')
+    if '<w:removePersonalInformation' not in files['word/settings.xml'].decode('utf-8'):
+        add('저장 시 개인 정보 제거 설정(w:removePersonalInformation) 없음', 'word/settings.xml')
+    for n, b in files.items():
+        if n.endswith(('.xml', '.rels')):
+            x = b.decode('utf-8', 'ignore')
+            for pat in (r'[\w.+-]+@[\w-]+\.[\w.]+', r'/Users/[^\s"<]+', r'[A-Z]:\\\\Users\\\\[^\s"<]+'):
+                for m in re.finditer(pat, x):
+                    add('개인 정보로 보이는 문자열(이메일, 로컬 경로)', f'{n}: {m.group(0)[:60]}')
+    if any(n.endswith('/') for n in z.namelist()):
+        add('ZIP 폴더 항목이 있음(클라우드에서 열기 실패 원인)', str([n for n in z.namelist() if n.endswith('/')][:3]))
+    for m in re.finditer(r'<w:t>(\s[^<]*|[^<]*\s)</w:t>', d):
+        add('w:t 앞뒤 공백에 xml:space="preserve" 없음(Word에서 공백이 사라짐)', m.group(1)[:50])
+    rows = re.findall(r'<w:tr[ >].*?</w:tr>', d, re.S)
+    loose = [text(r)[:40] for r in rows if '<w:cantSplit' not in r]
+    if loose:
+        add('표 행에 행 분할 금지(w:cantSplit) 없음(쪽 끝에서 행이 나뉨)', f'{len(loose)} rows, e.g. {loose[0]!r}')
     # ---- report
     hl = d.count('<w:highlight w:val="yellow"/>')
     print(f'{path}: paragraphs {len(paras)}, tables {len(spans)}, figures {len(fig_caps)}, '

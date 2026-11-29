@@ -55,16 +55,48 @@ def load(path):
     return z, files, files['word/document.xml'].decode()
 
 
-def save(z, files, d, out, media=None):
-    """Write a copy with document.xml replaced (and optional {'word/media/x.png': bytes})."""
+UNPRESERVED_T = re.compile(r'<w:t>(\s[^<]*|[^<]*\s)</w:t>')   # Word drops these leading/trailing spaces
+
+
+def anonymize(files):
+    """Blank the author fields of docProps/core.xml and make Word strip personal information on every save.
+
+    The journal asks for anonymous files; Word writes the user name into cp:lastModifiedBy on each save
+    unless w:removePersonalInformation is set (Inspect Document > Remove personal information).
+    """
+    files = dict(files)
+    core = files['docProps/core.xml'].decode('utf-8')
+    for tag in ('dc:creator', 'cp:lastModifiedBy'):
+        core = re.sub(f'<{tag}>[^<]*</{tag}>', f'<{tag}></{tag}>', core)
+    files['docProps/core.xml'] = core.encode('utf-8')
+    st = files['word/settings.xml'].decode('utf-8')
+    if '<w:removePersonalInformation' not in st:
+        # schema order: writeProtection, view, zoom, removePersonalInformation, ...
+        anchors = [m for m in re.finditer(r'<w:(?:writeProtection|view|zoom)\b[^>]*/>', st)]
+        m = anchors[-1] if anchors else re.search(r'<w:settings\b[^>]*>', st)
+        st = st[:m.end()] + '<w:removePersonalInformation/>' + st[m.end():]
+    files['word/settings.xml'] = st.encode('utf-8')
+    return files
+
+
+def save(z, files, d, out, media=None, anonymous=True):
+    """Write a copy with document.xml replaced (and optional {'word/media/x.png': bytes}).
+
+    Also: adds xml:space="preserve" where a w:t starts or ends with a space, anonymizes the document
+    properties (see anonymize), and leaves out ZIP folder entries (they break opening via cloud services).
+    """
+    d = UNPRESERVED_T.sub(r'<w:t xml:space="preserve">\1</w:t>', d)
     xml.dom.minidom.parseString(d.encode())  # raises on broken XML
     files = dict(files)
     files['word/document.xml'] = d.encode()
     for k, v in (media or {}).items():
         files[k] = v
+    if anonymous:
+        files = anonymize(files)
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as w:
         for k in z.namelist():
-            w.writestr(z.getinfo(k), files[k])
+            if not k.endswith('/'):
+                w.writestr(z.getinfo(k), files[k])
 
 
 # --------------------------------------------------------------------------- reading

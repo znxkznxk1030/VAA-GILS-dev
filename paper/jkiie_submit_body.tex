@@ -845,18 +845,9 @@ add SA acceptance + reheating & 45 & +0.036 & 0.0043\\
 
 
 % R1-16: 병목 유도 연산자별 개별 ablation
-\textbf{연산자별 개별 기여.} 묶음 단위 비교로는 g1~g4 각각의 기여를 알 수 없으므로, 같은 설정에서
-% R1-3: 구어체를 학술체로
-각 연산자를 기본 집합에 하나씩 추가하거나(단독 추가) 전체 집합에서 하나씩 제거하는(전체 집합 내 추가)
-두 방향으로 비교하였다(<Table~\ref{tab:bind}>). 한 범위 안의 여덟 개 비교에는 Holm 보정을 적용한다.
-% R1-3: 구어체를 학술체로
-g1과 g2는 두 방향 모두에서 유의하여 다른 연산자가 대체할 수 없는 기여로 확인된다. g4는 단독 추가에서만
-유의하고, g3은 어느 방향에서도 유의하지 않다. 시간 제약이 없는 조건에서는 납기지연이 0이어서 g3, g4가
-g1, g2와 같은 이동으로 대체되므로(해당 75회 실행에서 목적값 차이 0), 두 연산자의 고유한 효과는 시간 제약
-조건에서만 판단할 수 있다. 다만 묶음 단위의 이득(<Table~\ref{tab:b1}>의 critical $\rightarrow$ full, $+0.034$\%p,
-% R1-3: 구어체를 학술체로
-$p=0.013$)은 유지되고, 시험 집합 결과에 근거하여 구성을 다시 선택하면 시험 집합에 과적합된 선택이 되므로 최종 엔진은
-전체 집합을 그대로 사용한다.
+% R1-16 보완(2026-11-29): 실행 9개 조건, Table 8은 시간 제약 6개 조건 결과임을 명시
+% R1-3: 구어체를 학술체로(이 문단 3곳, 위 수정 전부터 반영됨)
+\textbf{연산자별 개별 기여.} 묶음 단위 비교로는 g1~g4 각각의 기여를 알 수 없으므로, 같은 설정(9개 조건, 조건당 5개 인스턴스, 5회 반복 실행)에서 각 연산자를 기본 집합에 하나씩 추가하거나(단독 추가) 전체 집합에서 하나씩 제거하는(전체 집합 내 추가) 두 방향으로 비교하였다. 시간 제약이 없는 조건에서는 납기지연이 0이어서 g3, g4가 g1, g2와 같은 이동으로 대체되므로(해당 75회 실행에서 목적값 차이 0), <Table~\ref{tab:bind}>에는 네 연산자 모두 시간 제약 6개 조건(30쌍)의 결과를 제시하고 여덟 개 비교에 Holm 보정을 적용한다. g1과 g2는 두 방향 모두에서 유의하여 다른 연산자가 대체할 수 없는 기여로 확인된다. g4는 단독 추가에서만 유의하고, g3은 어느 방향에서도 유의하지 않다. 다만 묶음 단위의 이득(<Table~\ref{tab:b1}>의 critical $\rightarrow$ full, $+0.034$\%p, $p=0.013$)은 유지되고, 시험 집합 결과에 근거하여 구성을 다시 선택하면 시험 집합에 과적합된 선택이 되므로 최종 엔진은 전체 집합을 그대로 사용한다.
 
 \begin{table}[H]\centering
 \caption{Table 8. Per-operator ablation on the six conditions with time constraints (5 instances $\times$ 5 replications per condition, 30 pairs; two-sided Wilcoxon on per-instance replication means with Holm correction). Adding alone compares generic$+g_N$ with generic; adding within the full set compares full$-g_N$ with full. A positive value means that the operator lowers the objective.}
