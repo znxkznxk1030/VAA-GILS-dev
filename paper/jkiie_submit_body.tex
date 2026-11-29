@@ -757,7 +757,7 @@ Extended SA-RL5)에 그대로 부여하고 시간이 소진될 때까지 반복�
 <Table~\ref{tab:fair}>의 Gain은 기준 방법인 GILS-uniform에 대한 SA-RL5의 상대 목적값 차이로, 다음과 같이 계산한다.
 \[\mathrm{Gain}=\frac{100}{|\varPi|}\sum_{\pi\in\varPi}\frac{\bar J_{\mathrm{SA}}(\pi)-\bar J_{\mathrm{GILS}}(\pi)}{\bar J_{\mathrm{GILS}}(\pi)}\ (\%) \qquad (22)\]
 % R1-3: 구어체를 학술체로
-여기서 $\varPi$는 표의 각 행에 해당하는 시험 인스턴스의 집합(규모별 60개, 전체 180개)이고, $\bar J_{\mathrm{SA}}(\pi)$와 $\bar J_{\mathrm{GILS}}(\pi)$는 인스턴스 $\pi$에서 SA-RL5와 GILS-uniform이 얻은 5회 반복 실행의 평균 목적값이다. GILS-uniform은 연산자를 균등한 확률로 선택하는 제안 방법의 기본 설정이다. SA-RL5는 원 모델의 해법으로, 원 모델이 납기를 다루지 않으므로 none 조건에서는 원 논문의 재구현(Paper-SA-RL5)을, medium과 tight 조건에서는 목적식을 식 (16)으로 확장한 Extended SA-RL5를 사용한다(4.3절). Gain은 두 가지 실행 설정에서 각각 계산한다. 하나는 두 방법을 모두 반복 1{,}000회로 실행한 경우(<Table~\ref{tab:fair}>의 Gain vs 1{,}000 it. 열)이고, 다른 하나는 SA-RL5에 GILS-uniform이 실제로 사용한 실행 시간을 똑같이 부여한 경우(Gain vs same time 열)이다. 식 (16)의 목적식은 최소화하므로 목적값이 작을수록 좋은 해이다. 따라서 Gain이 양수이면 SA-RL5의 목적값이 GILS-uniform보다 크다는 것, 즉 GILS-uniform이 더 좋은 해를 찾았음을 뜻한다. 예를 들어 전체 평균 Gain +1.10\%는 반복 1{,}000회에서 SA-RL5의 목적값이 GILS-uniform보다 평균 1.10\% 크다는 의미이다. 반복 실행의 평균을 인스턴스별로 먼저 구하는 것은 Wilcoxon 검정의 단위(인스턴스당 값 하나)와 일치시키기 위함이다. 이 절의 첫 문단에서 보고한 VAA 대비, SA-RL5 대비 격차와 <Table~\ref{tab:tweff}>, <Table~A1>의 vs VAA, vs SA-RL5 열도 같은 식에서 SA-RL5 자리에 해당 비교 방법을 대입하여 계산한다.
+여기서 $\varPi$는 표의 각 행에 해당하는 시험 인스턴스의 집합(규모별 60개, 전체 180개)이고, $\bar J_{\mathrm{SA}}(\pi)$와 $\bar J_{\mathrm{GILS}}(\pi)$는 인스턴스 $\pi$에서 SA-RL5와 GILS-uniform이 얻은 5회 반복 실행의 평균 목적값이다. GILS-uniform은 연산자를 균등한 확률로 선택하는 제안 방법의 기본 설정이다. SA-RL5는 원 모델의 해법으로, 원 모델이 납기를 다루지 않으므로 none 조건에서는 원 논문 해법의 재구현(Paper-SA-RL5)을, medium과 tight 조건에서는 목적식을 식 (16)으로 확장한 Extended SA-RL5를 사용한다(4.3절). Gain은 두 가지 실행 설정에서 각각 계산한다. 하나는 두 방법을 모두 반복 1{,}000회로 실행한 경우(<Table~\ref{tab:fair}>의 Gain vs 1{,}000 it. 열)이고, 다른 하나는 SA-RL5에 GILS-uniform이 실제로 사용한 실행 시간을 똑같이 부여한 경우(Gain vs same time 열)이다. 식 (16)의 목적식은 최소화하므로 목적값이 작을수록 좋은 해이다. 따라서 Gain이 양수이면 SA-RL5의 목적값이 GILS-uniform보다 크다는 것, 즉 GILS-uniform이 더 좋은 해를 찾았음을 뜻한다. 예를 들어 전체 평균 Gain +1.10\%는 반복 1{,}000회에서 SA-RL5의 목적값이 GILS-uniform보다 평균 1.10\% 크다는 의미이다. 반복 실행의 평균을 인스턴스별로 먼저 구하는 것은 Wilcoxon 검정의 단위(인스턴스당 값 하나)와 일치시키기 위함이다. 이 절의 첫 문단에서 보고한 VAA 대비, SA-RL5 대비 격차와 <Table~\ref{tab:tweff}>, <Table~A1>의 vs VAA, vs SA-RL5 열도 같은 식에서 SA-RL5 자리에 해당 비교 방법을 대입하여 계산한다.
 
 <Table~\ref{tab:fair}>에서 L의 SA-RL5는 평균 1{,}491회로 반복 1{,}000회 비교보다 약 1.5배의 탐색을
 % R1-3: 구어체를 학술체로
@@ -795,9 +795,10 @@ All & 180 & 1.01 & 994 & +1.10 & +1.30 & 0\\
 % R1-3: 구어체를 학술체로
 효과가 뚜렷하다($p<0.0001$). 반면 g3, g4를 추가한 효과는 $+0.034$\%p로 작고($p=0.013$), 시간 제약 유무로 나누면
 % R1-3: 구어체를 학술체로
-유의하지 않아($p=0.051$, $0.12$) 보조적인 효과로 해석한다. L-tight에서는 오히려 전체 집합의 $\Delta_{bo}$가 0.01\%p 높다.
+유의하지 않아($p=0.051$, $0.12$) 보조적인 효과로 해석한다. L-tight에서는 오히려 전체 집합의 $\Delta_{bo}$가 0.003\%p 높다.
 % R2-12: 이 실험의 관측 최선해 범위 명시
-이 실험의 $\Delta_{bo}$는 식 (21)로 계산하되, 관측 최선해는 세 연산자 집합의 실행 결과에서 구한다.
+제거 실험은 조건당 5개 인스턴스로 따로 수행한 비교이므로, 이 실험의 $\Delta_{bo}$는 식 (21)로 계산하되 관측 최선해는 비교하는 세 연산자 집합의 실행 결과에서 구한다. 따라서 이 값은 주 실험의 모든 실행에서 관측 최선해를 구한 <Table~\ref{tab:main}>의 $\Delta_{bo}$와 직접 비교할 수 없다.
+% R2-12 보완(2026-11-29): 제거 실험의 관측 최선해 기준이 Table 4와 다른 이유와 비교 불가 명시, L-tight 차이 0.01→0.003%p(표시값 차가 아닌 실제 차)
 
 \begin{table}[H]\centering
 \caption{Table 6. Operator-pool ablation (5 instances $\times$ 5 replications per condition over 9 conditions, the number of iterations fixed at 1,000; two-sided Wilcoxon on per-instance replication means, hence at most 45 pairs, with zero differences excluded from $n$; positive mean favors the richer operator set).}
