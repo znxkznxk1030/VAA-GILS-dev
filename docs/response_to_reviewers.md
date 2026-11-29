@@ -625,6 +625,7 @@
 
 ## 5. 제출 전 남은 일
 
+000. **제출할 때 태그 옮기기**(2026-11-29 사용자 결정): 태그 `jkiie-revision1`은 지금 `ab5bb5d`를 가리킨다(원격에도 있음). 실제로 제출할 때 최종 커밋으로 한 번에 옮긴다: `git tag -f -a jkiie-revision1 -m "JKIIE 2026-00054 수정본 제출 시점: 원고, 답변서, 최종 결과 파일"` 후 `git push -f origin jkiie-revision1`. 옮기기 전에 `python experiments/audit_consistency.py`와 `check_format.py`를 다시 돌린다.
 00. **최종 결과 일관성 점검(외부 점검 ④) 반영 완료**(2026-11-29, `docs/revision_drafts/data_consistency_audit.md`): 저장된 결과로 표, 그림, 본문 수치를 모두 다시 생성해 일치함을 확인했다(`python experiments/audit_consistency.py`, 모두 통과). A1은 중립 표현을 유지하고 범위만 바로잡았으며(안 B), 점검 결과를 A7로 추가하고 R1-17 답변에 한 문장을 덧붙였다. 재현 안내는 `docs/reproducibility.md`.
 0. **제출 전 점검 지적 3건 반영 완료**(2026-11-29, `docs/revision_drafts/pre_submission_fixes.md`): ① R1-16 답변과 5.2절의 조건 수, ② 원고와 답변서 문서 속성의 이름 제거와 저장 시 개인 정보 제거 설정(`docx_lib.save`와 답변서 생성 스크립트가 자동 적용, `check_format.py`가 검사), ③ 모든 표의 행 분할 금지. 함께 고친 것: 5.1절 한 곳의 공백 보존 누락(Word에서 "5.3절).최적성이"로 붙어 보임), Word 파일의 ZIP 폴더 항목. **제출 파일은 repo의 `paper/jkiie_submit_body.docx`이며, 바탕화면 사본(11월 26일 판)은 최신이 아니고 문서 속성에 이름이 남아 있다.**
 
