@@ -11,7 +11,7 @@ styles, list definitions, page setup and footer are kept. Text comes from the re
 An item marked pending=True (reply drafted before the manuscript change) is highlighted as a draft; none is pending now.
 
 Output: docs/response_letter/Detailed Response to Reviewers_심사위원{1,2}.docx are the built letters (copies of the
-files sent with the revision).
+files sent with the revision). Author fields are blanked and Word is set to remove personal information on save.
 """
 import re
 import shutil
@@ -158,6 +158,26 @@ def letter(rev_no):
     return ''.join(body)
 
 
+def anonymize(work):
+    """Blank the template's author fields and make Word strip personal information on every save.
+
+    The template carries its authors' names in docProps/core.xml; the journal asks for anonymous files.
+    """
+    core = work / 'docProps' / 'core.xml'
+    x = core.read_text(encoding='utf-8')
+    for tag in ('dc:creator', 'cp:lastModifiedBy'):
+        x = re.sub(f'<{tag}>[^<]*</{tag}>', f'<{tag}></{tag}>', x)
+    x = re.sub(r'<cp:revision>\d+</cp:revision>', '<cp:revision>1</cp:revision>', x)
+    core.write_text(x, encoding='utf-8')
+    settings = work / 'word' / 'settings.xml'
+    x = settings.read_text(encoding='utf-8')
+    if '<w:removePersonalInformation' not in x:
+        anchors = list(re.finditer(r'<w:(?:writeProtection|view|zoom)\b[^>]*/>', x))   # schema order
+        m = anchors[-1] if anchors else re.search(r'<w:settings\b[^>]*>', x)
+        x = x[:m.end()] + '<w:removePersonalInformation/>' + x[m.end():]
+    settings.write_text(x, encoding='utf-8')
+
+
 def build(rev_no, out):
     work = OUT_DIR / f'_build_{rev_no}'
     if work.exists():
@@ -169,6 +189,7 @@ def build(rev_no, out):
     sect = re.search(r'<w:sectPr\b.*?</w:sectPr>', rest, re.S).group(0)
     doc = head + '<w:body>' + letter(rev_no) + sect + '</w:body></w:document>'
     (work / 'word' / 'document.xml').write_text(doc, encoding='utf-8')
+    anonymize(work)
     if out.exists():
         out.unlink()
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
