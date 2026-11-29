@@ -139,7 +139,7 @@ CP-SAT 모형을 제시한다. 제 3장에서 제안 알고리즘인 VAA-GILS를
 % R1-3: 구어체를 학술체로
 시점에 알려져 있다고 가정한다.
 
-% R1-6: 가장 가까운 연구로 본 기준(시간 제약, 배정·스케줄링 통합, 운영 유연성)을 명시
+% R1-6: 가장 가까운 연구로 본 기준(시간 제약, 배정과 스케줄링 통합, 운영 유연성)을 명시
 % R1-2: 용어 첫 등장 병기와 통일
 시간 제약(시간창과 납기지연)을 다루면서 트럭 배정과 스케줄링을 통합하고 운영상의 유연성을 모형에 포함한 연구 가운데 본 연구와 가장 가까운 것은 Li 등(2026)이다. 이 연구는 무인 배송센터(distribution center)의 혼합 운영 도크에서
 통합 트럭 배정과 스케줄링을 Q-learning 기반 ALNS(adaptive large neighborhood search; Ropke and
@@ -207,6 +207,8 @@ $D$ & 목적지의 집합, $d\in D$; 각 목적지에는 운송 트럭이 정확
 $K$ & 상품 종류의 집합, $k\in K$ \\
 $M$ & 도어의 집합, $m,n\in M$; $|I|\le|M|$ \\
 $I\cup F$ & 전체 트럭의 집합, $q\in I\cup F$ \\
+% R2-7: 식 (7), (10)의 범위를 위한 집합
+$I_d$ & 목적지 $d$행 화물을 적재하고 도착한 병행 트럭의 집합, $I_d=\{i\in I:\sum_{k\in K}f_{idk}>0\}$ \\
 \end{tabular}
 
 \medskip
@@ -311,36 +313,40 @@ $S_f+DE_f+L_d+DL_f$이다. 즉 $S_f$는 적재 시작이 아니라 도어 작업
 
 % R1-2: 용어 첫 등장 병기와 통일
 \subsection{2.3 혼합정수계획 정식화}
-2.1절의 결정변수를 사용하면 배정 제약은 다음과 같다.
-\[\textstyle\sum_{d,m}x_{idm}=1\ \ \forall i \quad (1),\qquad \sum_{d,m}z_{fdm}=1\ \ \forall f \quad (2)\]
-\[\textstyle\sum_{i,m}x_{idm}+\sum_{f,m}z_{fdm}=1\ \ \forall d \quad (3),\qquad \sum_{i,d}x_{idm}\le1\ \ \forall m \quad (4)\]
+% R2-6: 제약식 묶음마다 운영 조건 설명; R2-7: 모든 식에 인덱스 범위, 변수 영역, 보조 변수 정의, I_d 도입, 식 (12) 상한을 f≠g로 정정
+2.1절의 결정변수를 사용하여 문제를 혼합정수선형계획 모형으로 정식화한다. 배정 보조 변수는 다음과 같이 정의한다.
+\[X_{im}=\textstyle\sum_{d\in D}x_{idm}\quad\forall i\in I,\,m\in M\]
+\[Z_{fm}=\textstyle\sum_{d\in D}z_{fdm}\quad\forall f\in F,\,m\in M,\qquad Z_{fd}=\textstyle\sum_{m\in M}z_{fdm}\quad\forall f\in F,\,d\in D\]
+식 (6), (7), (9)--(14)의 $B$ 항은 해당 배정이 선택되지 않았을 때 제약을 무력화하는 big-$M$ 항이며, 그 값은 다음과 같이 둔다.
+\[B=10+\textstyle\sum_{q\in I\cup F}(DE_q+DL_q)+\max_{q\in I\cup F}r_q+3\sum_{i\in I}\sum_{d\in D}h_{id}+|D|\max_{m,n\in M}t_{mn}\]
+예를 들어 식 (7)은 병행 트럭 $i$가 목적지 $d$를 유지하며 도어 $m$에 배정되고($x_{idm}=1$) 병행 트럭 $j$가 도어 $n$에 배정된 경우($X_{jn}=1$)에만 작용하며, 그 밖의 경우에는 우변이 충분히 작아져 제약이 작용하지 않는다.
 
-병행 트럭의 작업 시각 관계와 화물 이송에 따른 선행 제약은 다음과 같다.
-\[U_i=r_i+DE_i+H_i-\textstyle\sum_{d,m}h_{id}x_{idm}\quad\forall i \qquad (5)\]
-\[C_i\ge U_i+L_{id}+DL_i-B(1-x_{idm})\quad\forall i,d,m \qquad (6)\]
-\[C_i\ge U_j+t_{nm}+L_{id}+DL_i-B(2-x_{idm}-X_{jn}) \qquad (7)\]
-% R1-3: 구어체를 학술체로
-식~(7)은 모든 $i,d,m,n$과, 해당 목적지 화물을 적재한($\sum_k f_{jdk}>0$) 다른 병행 트럭 $j\ne i$에 대해 성립한다.
+배정 제약은 다음과 같다. 식 (1)은 각 병행 트럭이 유지할 목적지 하나와 작업할 도어 하나를 정한다는 조건이고, 식 (2)는 각 출고트럭이 담당할 목적지 하나와 도어 하나를 정한다는 조건이다. 식 (3)은 각 목적지의 화물을 정확히 한 대의 운송 트럭, 즉 그 목적지를 유지한 병행 트럭 또는 그 목적지에 배정된 출고트럭이 운송한다는 조건이다. 식 (4)는 한 도어에 병행 트럭을 최대 한 대만 배정한다는 2.2절의 운영 가정을 나타낸다.
+\[\textstyle\sum_{d\in D}\sum_{m\in M}x_{idm}=1\quad\forall i\in I \qquad (1)\]
+\[\textstyle\sum_{d\in D}\sum_{m\in M}z_{fdm}=1\quad\forall f\in F \qquad (2)\]
+\[\textstyle\sum_{i\in I}\sum_{m\in M}x_{idm}+\sum_{f\in F}\sum_{m\in M}z_{fdm}=1\quad\forall d\in D \qquad (3)\]
+\[\textstyle\sum_{i\in I}\sum_{d\in D}x_{idm}\le1\quad\forall m\in M \qquad (4)\]
 
-% R1-2: 용어 첫 등장 병기와 통일
-출고트럭에 대해서는 다음이 성립한다.
-\[S_f\ge r_f\quad\forall f \qquad (8)\]
-\[C_f\ge S_f+DE_f+L_d+DL_f-B(1-Z_{fd})\quad\forall f,d \qquad (9)\]
-\[S_f\ge U_i+t_{nm}-B(2-z_{fdm}-X_{in}) \qquad (10)\]
-% R1-3: 구어체를 학술체로
-식~(10)은 모든 $f,d,m,n$과, 해당 목적지 화물을 적재한($\sum_k f_{idk}>0$) 병행 트럭 $i$에 대해 성립한다.
-\[S_f\ge C_i-B(2-Z_{fm}-X_{im})\quad\forall f,i,m \qquad (11)\]
+병행 트럭은 도착하면 배정된 도어에서 바로 작업을 시작한다. 도어당 병행 트럭은 최대 한 대이고 같은 도어의 출고트럭은 식 (11)에 따라 그 뒤에 작업하므로, 병행 트럭은 항상 그 도어의 첫 작업이다. 식 (5)는 하역 완료 시각이 도착 시각에 진입 시간과, 유지하는 목적지를 제외한 나머지 화물의 처리시간을 더한 값이라는 관계이다. 식 (6)은 자신의 하역을 마친 뒤에 다른 병행 트럭에서 오는 유지 목적지 화물을 적재하고 출차한다는 조건이다. 식 (7)은 유지 목적지의 화물을 적재하고 도착한 다른 병행 트럭 $j$가 하역을 마치고 그 화물이 도어 간 이송으로 도착한 뒤에 적재가 이루어진다는 조건이다. 여기서 $I_d$는 목적지 $d$행 화물을 적재하고 도착한 병행 트럭의 집합이다. 두 식에 따라 적재는 자신의 하역과 모든 이송 화물의 도착이 완료된 뒤에 이루어진다.
+\[U_i=r_i+DE_i+H_i-\textstyle\sum_{d\in D}\sum_{m\in M}h_{id}x_{idm}\quad\forall i\in I \qquad (5)\]
+\[C_i\ge U_i+L_{id}+DL_i-B(1-x_{idm})\quad\forall i\in I,\,d\in D,\,m\in M \qquad (6)\]
+\[C_i\ge U_j+t_{nm}+L_{id}+DL_i-B(2-x_{idm}-X_{jn})\quad\forall i\in I,\,d\in D,\,j\in I_d,\,j\ne i,\,m,n\in M \qquad (7)\]
 
-% R1-2, R1-3: 용어 통일과 학술체 교정
-같은 도어 $m$을 사용하는 출고트럭 쌍 $f<g$에 대한 순서 결정과 비중첩(non-overlap) 제약은
-다음과 같다.
-\[b_{fgm}+b_{gfm}\ge Z_{fm}+Z_{gm}-1,\quad b_{fgm}\le Z_{fm},\quad b_{fgm}\le Z_{gm} \qquad (12)\]
-\[S_g\ge C_f-B(1-b_{fgm}) \quad (13),\qquad S_f\ge C_g-B(1-b_{gfm}) \quad (14)\]
-% R1-3: 구어체를 학술체로
-마지막으로 총 작업완료시간은 다음으로 정의된다.
-\[C_{\max}\ge C_i\quad\forall i,\qquad C_{\max}\ge C_f\quad\forall f \qquad (15)\]
+출고트럭의 작업 시각은 다음과 같다. 식 (8)은 출고트럭이 도착하기 전에는 도어 작업을 시작할 수 없다는 조건이다. 식 (9)는 완료 시각이 작업 시작 시각에 진입, 담당 목적지 화물 전체의 적재, 출차 시간을 더한 값 이상이라는 관계이다. 식 (10)은 담당 목적지의 화물을 적재하고 도착한 모든 병행 트럭의 하역과 도어 간 이송이 완료된 뒤에 작업을 시작한다는 조건으로, 2.2절의 $E_d$에 해당한다. 식 (11)은 같은 도어에 병행 트럭이 있으면 그 트럭이 출차한 뒤에 작업을 시작한다는 조건으로, $A_f$의 일부를 이룬다.
+\[S_f\ge r_f\quad\forall f\in F \qquad (8)\]
+\[C_f\ge S_f+DE_f+L_d+DL_f-B(1-Z_{fd})\quad\forall f\in F,\,d\in D \qquad (9)\]
+\[S_f\ge U_i+t_{nm}-B(2-z_{fdm}-X_{in})\quad\forall f\in F,\,d\in D,\,i\in I_d,\,m,n\in M \qquad (10)\]
+\[S_f\ge C_i-B(2-Z_{fm}-X_{im})\quad\forall f\in F,\,i\in I,\,m\in M \qquad (11)\]
 
-% R1-2: 용어 첫 등장 병기와 통일
+한 도어에서는 한 시점에 한 대의 트럭만 작업하므로, 같은 도어에 배정된 출고트럭들의 작업 순서를 결정해야 한다. 식 (12)는 같은 도어를 사용하는 두 출고트럭 사이에 선후 관계를 하나 정하고, 같은 도어를 사용하지 않는 쌍의 선후 변수는 0으로 둔다. 식 (13), (14)는 앞선 트럭이 출차한 뒤에야 다음 트럭이 작업을 시작한다는 비중첩(non-overlap) 조건으로, 식 (11)과 함께 $A_f$를 이룬다.
+\[\begin{aligned}&b_{fgm}+b_{gfm}\ge Z_{fm}+Z_{gm}-1\quad\forall f,g\in F,\,f<g,\,m\in M\\&b_{fgm}\le Z_{fm},\quad b_{fgm}\le Z_{gm}\quad\forall f,g\in F,\,f\ne g,\,m\in M\end{aligned} \qquad (12)\]
+\[S_g\ge C_f-B(1-b_{fgm})\quad\forall f,g\in F,\,f<g,\,m\in M \qquad (13)\]
+\[S_f\ge C_g-B(1-b_{gfm})\quad\forall f,g\in F,\,f<g,\,m\in M \qquad (14)\]
+
+마지막으로 식 (15)는 총 작업완료시간이 모든 트럭의 완료 시각 가운데 최댓값 이상이라는 정의이며, 그 아래에 변수의 영역을 함께 나타낸다.
+\[C_{\max}\ge C_i\quad\forall i\in I,\qquad C_{\max}\ge C_f\quad\forall f\in F \qquad (15)\]
+\[x_{idm},\,z_{fdm},\,b_{fgm}\in\{0,1\},\qquad U_i,\,C_i,\,S_f,\,C_f,\,C_{\max},\,T_q\ge0\]
+
 CP-SAT 모형에서는 big-$M$ 제약 대신 조건부 제약(enforcement literal)을 사용하고, CP-SAT가 정수만 다루므로
 % R1-3: 구어체를 학술체로
 모든 시간값을 0.01 단위로 반올림한 뒤 100배하여 정수로 변환한다. 또한 두 모형에서 모든 배정을 고정하면
@@ -348,7 +354,10 @@ CP-SAT 모형에서는 big-$M$ 제약 대신 조건부 제약(enforcement litera
 모형이 문제 정의를 정확히 반영함을 확인하였다.
 
 \subsection{2.4 시간 제약 확장과 목적식}
-각 트럭 $q\in I\cup F$의 납기지연은 $T_q\ge\max\{0,C_q-\bar d_q\}$이다. 목적식은
+% R2-6, R2-7: 납기지연을 선형 제약으로 정의
+각 트럭의 납기지연은 완료 시각이 연성 납기를 초과한 시간으로, 다음의 선형 제약으로 나타낸다.
+\[T_q\ge C_q-\bar d_q,\quad T_q\ge0\quad\forall q\in I\cup F\]
+목적식이 $T_q$를 최소화하므로 최적해에서는 $T_q=\max\{0,C_q-\bar d_q\}$가 된다. 목적식은
 \[\min\ J=C_{\max}+\lambda\sum_{q\in I\cup F}T_q \qquad (16)\]
 % R2-8: λ 값은 실험 설정(4.3절)으로 옮김
 $\lambda$는 납기지연 한 단위 시간에 부과하는 벌점 계수(penalty coefficient)로, 총 작업완료시간과 납기 준수 사이의
@@ -698,22 +707,6 @@ medium과 tight 조건에서 Extended SA-RL5 대비 격차는 평균 0.93\%($n=1
 CP-SAT가 기준해를 반환한 조건에서 CP-SAT의 평균 계산 시간은 S-none 40초, S-medium 245초, S-tight 250초, M-none 603초, M-medium 603초, M-tight 604초로 같은 조건의 GILS(각각 0.09, 0.09, 0.09, 0.47, 0.50, 0.52초)보다
 100배 이상 길다. M의 시간 제약 조건에서는 CP-SAT가 600초 안에 실행 가능해를 반환하였으나 최적성은 증명되지 않았고, 균등 선택 GILS의 목적값은 이 기준해보다 평균 0.12--0.26\% 낮았다. L의 모든 조건에서는 CP-SAT가 제한시간 안에 실행 가능해를 반환하지 못했다.
 
-GILS는 개선 이동 뒤 하강 탐색을 추가로 수행하므로 같은 반복 횟수가 같은 계산량을 뜻하지는 않는다. 이를 통제하기
-위해, 각 시험 실행(조건, 인스턴스, 반복)에서 GILS가 실제로 사용한 실행 시간을 같은 실행의 SA-RL5(시간 제약 조건은
-% R1-3: 구어체를 학술체로
-Extended SA-RL5)에 그대로 부여하고 시간이 소진될 때까지 반복하도록 한 동일 실행 시간 비교를 추가로
-수행하였다(<Table~\ref{tab:fair}>). L에서는 SA-RL5가 평균 1{,}491회로 반복 1{,}000회 비교보다 약 1.5배의 탐색을
-% R1-3: 구어체를 학술체로
-수행하지만(S에서는 GILS가 더 빠르므로 558회), GILS는 모든 규모에서 동일 시간의 SA-RL5보다 좋은 해를 찾았고
-% R1-3: 구어체를 학술체로
-(전체 평균 1.30\%, $p<0.0001$) SA-RL5가 우위를 보인 인스턴스는 180개 중 하나도 없었다.
-
-% R2-13: Table 5의 Gain 계산식과 기준 방법 명시
-<Table~\ref{tab:fair}>의 Gain은 기준 방법인 GILS-uniform에 대한 SA-RL5의 상대 목적값 차이로, 다음과 같이 계산한다.
-\[\mathrm{Gain}=\frac{100}{|\varPi|}\sum_{\pi\in\varPi}\frac{\bar J_{\mathrm{SA}}(\pi)-\bar J_{\mathrm{GILS}}(\pi)}{\bar J_{\mathrm{GILS}}(\pi)}\ (\%) \qquad (22)\]
-% R1-3: 구어체를 학술체로
-여기서 $\varPi$는 표의 각 행에 해당하는 시험 인스턴스의 집합(규모별 60개, 전체 180개)이고, $\bar J_{\mathrm{SA}}(\pi)$와 $\bar J_{\mathrm{GILS}}(\pi)$는 인스턴스 $\pi$에서 SA-RL5와 GILS-uniform이 얻은 5회 반복의 평균 목적값이다. SA-RL5는 none 조건에서 Paper-SA-RL5, medium과 tight 조건에서 Extended SA-RL5이며, 반복 1{,}000회로 실행한 결과와 GILS-uniform과 같은 실행 시간을 부여한 결과에 각각 적용한다. Gain이 양수이면 GILS-uniform의 목적값이 더 작다. 반복 평균을 인스턴스별로 먼저 구하는 것은 Wilcoxon 검정의 단위(인스턴스당 값 하나)와 일치시키기 위함이다. <Table~\ref{tab:tweff}>과 <Table~A1>의 vs VAA, vs SA-RL5 열도 같은 식에서 SA-RL5 자리에 해당 비교 방법을 대입하여 계산한다.
-
 \begin{table}[H]\centering
 % R1-1: M 세 조건의 vs CP-SAT 열을 재실행 기준해로 채움
 \caption{Table 4. Test results over 20 instances per experimental condition (20 instances $\times$ 5 replications). $\Delta_{bo}$ is the mean relative gap (\%) to the best observed solution, Eq.~(21), and time is the mean per run; s.d. is the sample standard deviation over all runs (VAA is deterministic and run once per instance). The vs CP-SAT column applies Eq.~(21) with the CP-SAT reference in place of the best observed solution and is computed only on the subset for which CP-SAT returned a reference (20 instances per S condition, 2 per M condition); optimality was proven for all 20 S-none instances and one S-medium instance. On that subset the mean CP-SAT runtime is 178 s (S) and 603 s (M). A negative value means that the method is better than the CP-SAT reference, whose optimality is not proven.}
@@ -752,10 +745,28 @@ L-tight & VAA & 119671.9 ± 32475.3 & 0.78 & --- & 0.02\\
 \bottomrule
 \end{tabular}
 \end{table}
-\vspace{\baselineskip}
+
+% R2-13: Gain 정의를 Table 4 뒤, Table 5 결과 서술 앞으로 옮김
+GILS는 개선 이동 뒤 하강 탐색을 추가로 수행하므로 같은 반복 횟수가 같은 계산량을 뜻하지는 않는다. 이를 통제하기
+위해, 각 시험 실행(조건, 인스턴스, 반복 실행)에서 GILS가 실제로 사용한 실행 시간을 같은 실행의 SA-RL5(시간 제약 조건은
+% R1-3: 구어체를 학술체로
+Extended SA-RL5)에 그대로 부여하고 시간이 소진될 때까지 반복하도록 한 동일 실행 시간 비교를 추가로
+수행하였다(<Table~\ref{tab:fair}>).
+
+% R2-13: Table 5의 Gain 계산식과 기준 방법 명시
+<Table~\ref{tab:fair}>의 Gain은 기준 방법인 GILS-uniform에 대한 SA-RL5의 상대 목적값 차이로, 다음과 같이 계산한다.
+\[\mathrm{Gain}=\frac{100}{|\varPi|}\sum_{\pi\in\varPi}\frac{\bar J_{\mathrm{SA}}(\pi)-\bar J_{\mathrm{GILS}}(\pi)}{\bar J_{\mathrm{GILS}}(\pi)}\ (\%) \qquad (22)\]
+% R1-3: 구어체를 학술체로
+여기서 $\varPi$는 표의 각 행에 해당하는 시험 인스턴스의 집합(규모별 60개, 전체 180개)이고, $\bar J_{\mathrm{SA}}(\pi)$와 $\bar J_{\mathrm{GILS}}(\pi)$는 인스턴스 $\pi$에서 SA-RL5와 GILS-uniform이 얻은 5회 반복 실행의 평균 목적값이다. GILS-uniform은 연산자를 균등한 확률로 선택하는 제안 방법의 기본 설정이다. SA-RL5는 원 모델의 해법으로, 원 모델이 납기를 다루지 않으므로 none 조건에서는 원 논문의 재구현(Paper-SA-RL5)을, medium과 tight 조건에서는 목적식을 식 (16)으로 확장한 Extended SA-RL5를 사용한다(4.3절). Gain은 두 가지 실행 설정에서 각각 계산한다. 하나는 두 방법을 모두 반복 1{,}000회로 실행한 경우(<Table~\ref{tab:fair}>의 Gain vs 1{,}000 it. 열)이고, 다른 하나는 SA-RL5에 GILS-uniform이 실제로 사용한 실행 시간을 똑같이 부여한 경우(Gain vs same time 열)이다. 식 (16)의 목적식은 최소화하므로 목적값이 작을수록 좋은 해이다. 따라서 Gain이 양수이면 SA-RL5의 목적값이 GILS-uniform보다 크다는 것, 즉 GILS-uniform이 더 좋은 해를 찾았음을 뜻한다. 예를 들어 전체 평균 Gain +1.10\%는 반복 1{,}000회에서 SA-RL5의 목적값이 GILS-uniform보다 평균 1.10\% 크다는 의미이다. 반복 실행의 평균을 인스턴스별로 먼저 구하는 것은 Wilcoxon 검정의 단위(인스턴스당 값 하나)와 일치시키기 위함이다. 이 절의 첫 문단에서 보고한 VAA 대비, SA-RL5 대비 격차와 <Table~\ref{tab:tweff}>, <Table~A1>의 vs VAA, vs SA-RL5 열도 같은 식에서 SA-RL5 자리에 해당 비교 방법을 대입하여 계산한다.
+
+<Table~\ref{tab:fair}>에서 L의 SA-RL5는 평균 1{,}491회로 반복 1{,}000회 비교보다 약 1.5배의 탐색을
+% R1-3: 구어체를 학술체로
+수행하지만(S에서는 GILS가 더 빠르므로 558회), GILS는 모든 규모에서 동일 시간의 SA-RL5보다 좋은 해를 찾았고
+% R1-3: 구어체를 학술체로
+(Gain 전체 평균 +1.30\%, $p<0.0001$) SA-RL5가 우위를 보인 인스턴스는 180개 중 하나도 없었다.
 
 \begin{table}[H]\centering
-\caption{Table 5. Budget-fairness check (20 instances $\times$ 5 replications per condition). SA-RL5 denotes Paper-SA-RL5 on none and Extended SA-RL5 on medium/tight. Gain is the mean over instances of the relative objective difference of SA-RL5 from GILS-uniform on replication means, Eq.~(22), so positive values favor GILS-uniform; SA-RL5 wins counts instances where the time-matched SA-RL5 has the better replication mean. Two-sided Wilcoxon on per-instance replication means, $p<0.0001$ in every row.}
+\caption{Table 5. Budget-fairness check (20 instances $\times$ 5 replications per condition). SA-RL5 denotes Paper-SA-RL5 on none and Extended SA-RL5 on medium/tight. Gain is the mean over instances of the relative objective difference of SA-RL5 from GILS-uniform on replication means, Eq.~(22); the objective is minimized, so a positive Gain means GILS-uniform found better solutions. Gain vs 1,000 it. runs both methods for 1,000 iterations; Gain vs same time gives SA-RL5 the run time GILS-uniform used. SA-RL5 wins counts instances where the time-matched SA-RL5 has the better replication mean. Two-sided Wilcoxon on per-instance replication means, $p<0.0001$ in every row.}
 \label{tab:fair}\small
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -993,26 +1004,20 @@ VAA-GILS에서 제외하였다(3장, <Table~\ref{tab:b2}>).
 정보가 없다. 도착 정보가 시간에 따라 공개되는 동적 도크 운영이나 이동 하나의 평가 비용이 큰 시뮬레이션 기반 모형에서는 판단이 달라질 수 있다. 따라서 본 결과를 학습 기반 선택 정책 전반으로 일반화하기는 어렵다. 다만 학습 기반 선택 정책을 평가할 때는 같은 엔진, 같은 반복 횟수 아래에서 균등 선택과 비교해야 하며, 그 통제가 없으면 하강 탐색과 재시작, 강한 연산자 집합의 이득이 정책의 성과로 잘못 귀속될 수 있다.
 
 \section{7. 결 론}
-% R1-1, R1-18: 결론의 실패 범위와 격차 범위 정정, 서술어 보완
-% R1-2: 용어 첫 등장 병기와 통일
-본 연구는 부분 하역된 병행 트럭이 운송 트럭으로 전환된 뒤 다른 트럭에서 오는 이송 화물을 기다려야 하고,
-이 대기가 트럭별 도착 시각 및 연성 납기와 결합하면서 지연이 공유 목적지를 따라 전파되는 구조를, 저자가 아는 한 처음으로 MILP와 CP-SAT 모형으로 정식화하였다. CP-SAT
-기준해가 있는 실험 조건에서 VAA-GILS의 목적값은 해당 기준해 대비 평균 0.11--0.23\% 높았고(소형 무제약 조건의 20개 인스턴스는 CP-SAT가 모두 최적성을 증명하였으며 최적해 대비 평균 격차는 0.23\%였다), CP-SAT가 600초 안에 실행 가능해를 찾지 못한 대형
-조건에서도 약 2.5초 안에 VAA와 Extended SA-RL5보다 좋은 해를 제공하였다.
-% R1-3: 구어체를 학술체로
-실행 시간을 동일하게 설정한 비교에서도 VAA-GILS는 SA-RL5보다 일관되게 우수하였다.
-% R1-2: 용어 첫 등장 병기와 통일
-제거 실험은 성능이 섭동 재시작, 유도 연산자, 하강 탐색이라는 결정론적
-구조에서 비롯되며, 학습 기반 연산자 선택과 확률적 수락 규칙은 이
-% R1-2: 용어 첫 등장 병기와 통일
-환경에서 실용적 이득을 주지 않아 최종 알고리즘은 탐욕적 수락 규칙을 사용한다. % R2-14: 한계의 내용과 원인을 구체화
-% R1-3: 구어체를 학술체로
-M 이상의 조건에서는 CP-SAT가 최적성을 증명하지 못하여 해 품질의 절대 수준을 알 수 없다. L에서는 본 연구의 CP-SAT 정식화가 약 700만 개의 제약을 가져 600초 안에 탐색을 시작하지 못하였다. 이는 본 정식화의 한계이며 더 작은 정식화나 분해 기법으로 완화될 수 있다. 또한 본 연구의 결과는 목적지별 물량을 트럭 한 대가 운송하고, 도어당 병행 트럭을 최대 한 대 배정하며, 도어 간 이송시간이 물량과 무관한 운영 범위에 적용된다. 차량 용량이 제약되어 목적지별 물량을 여러 트럭으로 나누어 운송해야 하는 경우에는 차량 대수와 물량 배분에 대한 추가 의사결정이 필요하고, 한 도어에서 여러 병행 트럭을 차례로 처리하면 병행 트럭 사이의 순서 결정이 추가되며, 운반 장비의 대수와 혼잡을 반영하면 이송시간이 물량에 따라 달라진다. VAA-GILS는 해 평가기와 이웃 연산자만 변경하면 이러한 확장에 적용할 수 있으므로, 이를 반영한 모형과 해법이 후속 과제이다. 향후에는 도착 정보가 실시간으로 공개되는 동적
-문제, 대형 시간 제약 조건에서 해 품질을 평가할 수 있는 강한 하한 기법, 산업 데이터를 활용한 사례 연구가 필요하다.
+% R2-14: 결과마다 연구의 의의(학술, 실무, 방법론)를 서술하고 주요 가정이 실제 운영에 미치는 영향을 구체화
+본 연구는 부분 하역된 병행 트럭이 운송 트럭으로 전환된 뒤 다른 트럭에서 오는 이송 화물을 기다려야 하고, 이 대기가 트럭별 도착 시각 및 연성 납기와 결합하면서 지연이 공유 목적지를 따라 전파되는 구조를, 저자가 아는 한 처음으로 MILP와 CP-SAT 모형으로 정식화하였다. 이 모형은 서로 독립적으로 발전해 온 시간 제약 크로스도킹 연구와 부분 하역 병행 트럭 연구를 연결하며, 한 트럭의 지연이 여러 운송 트럭의 납기지연으로 이어지는 과정을 의사결정에 직접 반영할 수 있게 한다는 점에서 의의가 있다.
+
+CP-SAT 기준해가 있는 실험 조건에서 VAA-GILS의 목적값은 해당 기준해 대비 평균 0.11--0.23\% 높았고(소형 무제약 조건의 20개 인스턴스는 CP-SAT가 모두 최적성을 증명하였으며 최적해 대비 평균 격차는 0.23\%였다), CP-SAT가 600초 안에 실행 가능해를 찾지 못한 대형 조건에서도 약 2.5초 안에 VAA와 Extended SA-RL5보다 좋은 해를 제공하였다. 실행 시간을 동일하게 설정한 비교에서도 VAA-GILS는 SA-RL5보다 일관되게 우수하였다. 이는 도착 예약 정보가 주어지는 크로스도크에서, 정확해법으로 기준해를 구할 수 있는 규모에서는 그에 근접한 해를, 정확해법을 적용하기 어려운 규모에서는 수 초 안에 비교 방법보다 좋은 해를 제공할 수 있음을 뜻한다. 계산 시간이 짧으므로 도착 정보가 바뀔 때 계획을 다시 세우는 운영에도 활용될 수 있다. 또한 요인실험에서 도착 분산은 주로 총 작업완료시간을, 납기 여유는 주로 납기지연을 증가시켰다. 따라서 운영자는 도착 예약 간격과 납기 설정을 서로 다른 성과 지표에 작용하는 관리 수단으로 다룰 수 있으며, $\lambda$로 두 지표 사이의 선호를 조정할 수 있다.
+
+제거 실험은 성능이 섭동 재시작, 유도 연산자, 하강 탐색이라는 결정론적 구조에서 비롯되며, 학습 기반 연산자 선택과 확률적 수락 규칙은 이 환경에서 실용적 이득을 주지 않아 최종 알고리즘은 탐욕적 수락 규칙을 사용한다. 이는 병목을 직접 겨냥하는 문제 특화 연산자의 효과를 확인하는 동시에, 학습 기반 선택 정책의 효과는 같은 엔진과 같은 반복 횟수의 균등 선택과 비교하여 평가해야 한다는 방법론적 시사점을 준다.
+
+본 연구의 결과는 목적지별 물량을 트럭 한 대가 운송하고, 도어당 병행 트럭을 최대 한 대 배정하며, 도어 간 이송시간이 물량과 무관한 운영 범위에 적용된다. 각 가정은 실제 운영에 다음과 같은 영향을 줄 수 있다. 목적지 물량이 차량 한 대의 용량을 넘으면 분할 운송으로 운송 트럭 수와 도어 점유 시간이 늘어나므로, 본 모형의 총 작업완료시간은 실제보다 작게 추정될 수 있다. 먼저 작업을 마친 도어에 나중에 도착한 병행 트럭을 이어서 배정하는 운영이 가능한 환경에서는, 이를 배제한 본 모형의 해가 최선이 아닐 수 있다. 운반 장비가 부족하고 물량이 많은 크로스도크에서는 이송시간이 물량에 따라 증가하여 지연 전파가 본 결과보다 커질 수 있다. 이러한 가정을 완화하려면 분할 운송의 차량 대수와 물량 배분, 한 도어에서 차례로 처리하는 병행 트럭 사이의 순서, 운반 장비의 대수와 혼잡에 따른 이송시간을 모형에 추가해야 한다. VAA-GILS는 해 평가기와 이웃 연산자만 변경하면 이러한 확장에 적용할 수 있으므로, 이를 반영한 모형과 해법이 후속 과제이다.
+
+본 연구의 실험 평가에도 한계가 있다. M 이상의 조건에서는 CP-SAT가 최적성을 증명하지 못하여 해 품질의 절대 수준을 알 수 없다. L에서는 본 연구의 CP-SAT 정식화가 약 700만 개의 제약을 가져 600초 안에 탐색을 시작하지 못하였으며, 이는 본 정식화의 한계로서 더 작은 정식화나 분해 기법으로 완화될 수 있다. 향후에는 도착 정보가 실시간으로 공개되는 동적 문제, 대형 시간 제약 조건에서 해 품질을 평가할 수 있는 강한 하한 기법, 산업 데이터를 활용한 사례 연구가 필요하다.
 
 \appendix
 % R1-13: 요인실험 48개 조건의 상세 결과
-\section*{부록 A. 도착 분산·납기 여유 요인실험의 조건별 결과}
+\section*{부록 A. 도착 분산과 납기 여유 요인실험의 조건별 결과}
 \begin{table}[H]\centering
 \caption{Table A1. Factorial experiment over the arrival spread $\rho$ and the due-date slack $\delta$ (20 instances per cell, 5 replications). Makespan, tardiness and objective are means for GILS-uniform; the share column is the percentage of the objective due to tardiness. The last two columns give the gain of GILS-uniform over VAA and over SA-RL5, computed as in Eq.~(22). Two-sided Wilcoxon on per-instance replication means gives $p<0.0001$ in every cell.}
 \label{tab:tweff-full}\footnotesize\setlength{\tabcolsep}{4pt}
@@ -1075,7 +1080,7 @@ L & 0.50 & 0.35 & 7,464.0 & 109,229.6 & 116,693.6 & 93.6 & +0.53 & +0.53\\
 \end{table}
 
 \section*{생성형 AI 활용 공개}
-본 논문의 작성 과정에서 저자는 생성형 AI 도구(GPT-5, Claude Opus 5 및 Claude Opus 5.5)를 원고의 오탈자, 문법 및 문장 표현을 점검하는 보조적 용도로 활용하였다. 생성형 AI는 연구의 기획, 방법론 개발, 분석 및 결과 해석에는 사용되지 않았으며, 저자는 원고의 모든 내용을 직접 검토·수정하고 그 내용에 대한 책임을 진다.
+본 논문의 작성 과정에서 저자는 생성형 AI 도구(GPT-5, Claude Opus 5 및 Claude Opus 5.5)를 원고의 오탈자, 문법 및 문장 표현을 점검하는 보조적 용도로 활용하였다. 생성형 AI는 연구의 기획, 방법론 개발, 분석 및 결과 해석에는 사용되지 않았으며, 저자는 원고의 모든 내용을 직접 검토하고 수정하였으며, 그 내용에 대한 책임을 진다.
 
 \section*{참고문헌}
 \begin{description}\small
