@@ -11,7 +11,7 @@ styles, list definitions, page setup and footer are kept. Text comes from the re
 An item marked pending=True (reply drafted before the manuscript change) is highlighted as a draft; none is pending now.
 
 Output: docs/response_letter/Detailed Response to Reviewers_심사위원{1,2}.docx are the built letters (copies of the
-files sent with the revision). Only the manuscript number (Ms. Ref. No.) is left to fill in by hand.
+files sent with the revision).
 """
 import re
 import shutil
@@ -20,7 +20,7 @@ import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from letter_content import AUTHOR_REVISIONS, AUTHOR_REVISION_REPLY, GENERAL, REVIEWERS, TITLE
+from letter_content import AUTHOR_REVISIONS, AUTHOR_REVISION_REPLY, GENERAL, MS_REF_NO, REVIEWERS, TITLE
 
 TEMPLATE, OUT_DIR = Path(sys.argv[1]), Path(sys.argv[2])
 
@@ -122,7 +122,7 @@ def split_locations(loc):
 def letter(rev_no):
     items = REVIEWERS[rev_no]
     body = [para(ppr(after0=False, jc=False), run('Detailed Response to Reviewers', bold=True)),
-            header('Ms. Ref. No.: ', '(논문 번호 입력)', highlight=True),
+            header('Ms. Ref. No.: ', MS_REF_NO),
             header('Title: ', TITLE),
             blank(),
             heading(f'Response to Reviewer #{rev_no}'),

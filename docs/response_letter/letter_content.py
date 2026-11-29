@@ -7,6 +7,8 @@ Edits against the sheet: internal IDs removed, terms aligned with the revised ma
 $...$ marks math (letters italic, _{..} subscript).
 """
 
+MS_REF_NO = '2026-00054'  # 대한산업공학회지 논문 번호
+
 TITLE = ('도착 시각(release time)과 연성 납기(soft due date)를 고려한 입출고 병행 트럭 크로스도킹 스케줄링: '
          '병목 유도 반복 지역탐색')
 
