@@ -1,4 +1,4 @@
-"""B1: guided-operator ablation for the thesis (advisor-directed reframing).
+"""B1: guided-operator ablation over operator sets (article Table 6 and Figure 5).
 
 Holds the selection policy fixed (uniform random) and varies only the operator
 pool: generic (7 paper neighborhoods) / critical (+g1,g2) / full (+g3,g4 ==

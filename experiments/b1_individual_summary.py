@@ -1,4 +1,4 @@
-"""Summary of the per-operator guided ablation (reviewer comment R1-16).
+"""Summary of the per-operator guided ablation (article Table 8).
 
 Contrasts are written "pool without gN -> pool with gN" (same convention as
 b1_summary.py). A positive mean% means the pool WITH gN has the lower (better)

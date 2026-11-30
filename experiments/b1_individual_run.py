@@ -1,4 +1,4 @@
-"""B1 (individual): per-operator guided ablation for reviewer comment R1-16.
+"""B1 (individual): per-operator guided ablation (article Table 8).
 
 Same protocol as experiments/b1_run.py (uniform selection, final engine, 1,000
 iterations, test pool, 9 cells x 5 instances x 5 replications), but the operator

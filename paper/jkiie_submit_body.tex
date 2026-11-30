@@ -1011,7 +1011,8 @@ CP-SAT 기준해가 있는 실험 조건에서 VAA-GILS의 목적값은 해당 �
 % R1-13: 요인실험 48개 조건의 상세 결과
 \section*{부록 A. 도착 분산과 납기 여유 요인실험의 조건별 결과}
 \begin{table}[H]\centering
-\caption{Table A1. Factorial experiment over the arrival spread $\rho$ and the due-date slack $\delta$ (20 instances per cell, 5 replications). Makespan, tardiness and objective are means for GILS-uniform; the share column is the percentage of the objective due to tardiness. The last two columns give the gain of GILS-uniform over VAA and over SA-RL5, computed as in Eq.~(22). Two-sided Wilcoxon on per-instance replication means gives $p<0.0001$ in every cell.}
+% R1-13 보완(2026-11-30): Table A1 캡션에 각 열의 정의와 계산식을 명시
+\caption{Table A1. Factorial experiment over the arrival spread $\rho$ and the due-date slack $\delta$ (Sections 4.2 and 5.5; $\rho=0$ and $\delta=\infty$ mean no spread of release times and no due dates). Each cell uses 20 instances, generated separately from the main test set, with 5 replications. Makespan ($C_{\max}$), tardiness (total tardiness $\sum_q T_q$) and objective (Eq.~(16) with $\lambda=1$, i.e., makespan + tardiness, which equals the makespan when $\delta=\infty$) are means of GILS-uniform over instances and replications. Tard.(\%) is $100\times$ mean tardiness / mean objective. The vs VAA and vs SA-RL5 columns give the relative objective differences of VAA (deterministic, one run) and Extended SA-RL5 from GILS-uniform, computed as in Eq.~(22); positive values mean that GILS-uniform found better solutions. Two-sided Wilcoxon signed-rank tests on per-instance replication means ($n=20$ per cell) give $p<0.0001$ for both comparisons in every cell.}
 \label{tab:tweff-full}\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrrrrrr@{}}
 \toprule

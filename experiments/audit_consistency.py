@@ -105,6 +105,9 @@ def check_summaries() -> dict[str, str]:
 
 # ------------------------------------------------------------------------------------- 2. tables
 def check_tables(text: dict[str, str]) -> None:
+    if not TEX.exists():   # public code release: the manuscript source is not included
+        note("tables", f"skipped: {TEX.relative_to(ROOT)} not present (manuscript source not distributed)")
+        return
     tex = TEX.read_text(encoding="utf-8")
     k1 = load("k1_results")
     for label, sources in TABLE_SOURCES.items():
@@ -236,33 +239,41 @@ def check_budget() -> None:
 
 
 # -------------------------------------------------------------------------------------- 7. cpsat
+SUSPEND_TOLERANCE = 15.0   # wall-clock minus perf_counter seconds; same rule as experiments/cpsat_rerun.py
+QUOTED_CPSAT_TIMES = {("S", "none"): 40, ("S", "medium"): 245, ("S", "tight"): 250,   # Section 5.1, seconds
+                      ("M", "none"): 603, ("M", "medium"): 603, ("M", "tight"): 604}
+
+
 def check_cpsat() -> None:
     k1 = load("k1_results")
-    original = [r for r in k1 if r["method"] == "CPSAT-600"]
-    cut = [r for r in original if r["status"] == "UNKNOWN" and r["runtime_sec"] < 0.9 * 600]
-    rng = lambda rs: f"{min(r['runtime_sec'] for r in rs):.1f}-{max(r['runtime_sec'] for r in rs):.1f} s"
-    note("cpsat original CPSAT-600", f"{len(cut)} of {len(original)} records cut short "
-         f"(all {rng(cut)}; M {rng([r for r in cut if r['size_class'] == 'M'])}, "
-         f"L {rng([r for r in cut if r['size_class'] == 'L'])}); UNKNOWN without an objective, so they enter no reported number")
     rerun = load("cpsat_rerun")
-    valid = {r["key"]: r for r in rerun if r["wall_sec"] - r["runtime_sec"] <= 15}
-    expected = {f"CPSAT-600-rerun|test|{s}|uniform|{tw}|{i}" for s in "ML"
-                for tw in ("none", "medium", "tight") for i in (0, 1)}
-    status = collections.Counter((r["size_class"], r["status"]) for r in valid.values())
-    report("cpsat rerun coverage", set(valid) == expected,
-           f"{len(valid)} valid of {len(rerun)} records ({len(rerun) - len(valid)} suspended, excluded); "
-           f"runtime {rng(list(valid.values()))}; {dict(status)}")
+    valid = {}
+    for r in rerun:
+        if r["wall_sec"] - r["runtime_sec"] <= SUSPEND_TOLERANCE:
+            valid[(r["size_class"], r["tw_tightness"] or "none", r["index"])] = r
+    rng = lambda rs: f"{min(r['runtime_sec'] for r in rs):.1f}-{max(r['runtime_sec'] for r in rs):.1f} s"
+    original = [r for r in k1 if r["method"] in ("CPSAT-300", "CPSAT-600")]
+    cut = [r for r in original if not r.get("proven_optimal")
+           and r["runtime_sec"] < 0.9 * float(r["method"].split("-")[1])]
+    by_cell = collections.Counter(f"{r['size_class']}-{r['tw_tightness'] or 'none'}" for r in cut)
+    note("cpsat original records cut short", f"{len(cut)} of {len(original)} (not proven optimal, perf_counter time "
+         f"under 90% of the limit): {dict(by_cell)}, {rng(cut)}")
+    missing = [f"{r['size_class']}-{r['tw_tightness'] or 'none'}-{r['index']}" for r in cut
+               if (r["size_class"], r["tw_tightness"] or "none", r["index"]) not in valid]
+    report("cpsat every cut-short record has a valid rerun", not missing,
+           f"{len(valid)} valid rerun records ({len(rerun) - len(valid)} suspended attempts excluded); "
+           f"runtime {rng(list(valid.values()))}" if not missing else f"no valid rerun for {missing}")
+    # references used in the paper: valid rerun where it exists, otherwise the original 300 s run (S)
     times = collections.defaultdict(list)
     for r in k1:
-        if r["method"] == "CPSAT-300":
-            times[("S", r["tw_tightness"] or "none")].append(r["runtime_sec"])
-    for r in valid.values():
-        if r["size_class"] == "M":
-            times[("M", r["tw_tightness"] or "none")].append(r["runtime_sec"])
-    quoted = {("S", "none"): 40, ("S", "medium"): 245, ("S", "tight"): 250,
-              ("M", "none"): 603, ("M", "medium"): 603, ("M", "tight"): 604}
-    got = {k: round(st.mean(v)) for k, v in times.items()}
-    report("cpsat times quoted in 5.1", got == quoted, f"{got}")
+        key = (r["size_class"], r["tw_tightness"] or "none", r["index"])
+        if r["method"] == "CPSAT-300" and key not in valid:
+            times[key[:2]].append(r["runtime_sec"])
+    for key, r in valid.items():
+        if r.get("objective") is not None:
+            times[key[:2]].append(r["runtime_sec"])
+    got = {k: round(st.mean(v)) for k, v in times.items() if k in QUOTED_CPSAT_TIMES}
+    report("cpsat times quoted in 5.1", got == QUOTED_CPSAT_TIMES, f"{dict(sorted(got.items()))}")
 
 
 def main() -> int:

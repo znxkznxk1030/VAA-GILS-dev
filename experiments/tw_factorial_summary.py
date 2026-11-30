@@ -1,4 +1,4 @@
-"""Summary of the (rho, delta) factorial experiment (reviewer comment R1-13).
+"""Summary of the (rho, delta) factorial experiment (article Table 10 and Table A1).
 
 For every size and (rho, delta) cell, over 20 instances (5 replications each):
   - GILS-uniform: mean makespan, mean total tardiness, mean objective

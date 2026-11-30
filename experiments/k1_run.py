@@ -1,4 +1,4 @@
-"""K1: main experiment sweep for the APIEMS 2026 full paper (KCI-track plan).
+"""K1: main experiment sweep (article Table 4, Table 9 and Section 5.1).
 
 Test-pool measurement. Methods and hyperparameters were frozen on the tuning
 pool; this is the first and only test-pool run for these methods.

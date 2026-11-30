@@ -104,6 +104,21 @@ def test_paper_sa_rl5_baseline_runs() -> None:
     assert run.result.makespan > 0
 
 
+def test_paper_sa_rl5_fast_evaluation_follows_the_same_search() -> None:
+    """Scoring with FastEvaluator changes only the speed, not the search (same seed, same result)."""
+    instance = make_toy_instance()
+    for weight in (0.0, 1.0):
+        reference = run_paper_sa_rl(instance, PaperSARLConfig(max_iterations=200, seed=11, tardiness_weight=weight))
+        fast = run_paper_sa_rl(
+            instance,
+            PaperSARLConfig(max_iterations=200, seed=11, tardiness_weight=weight, fast_evaluation=True),
+        )
+        assert fast.solution == reference.solution
+        assert fast.result.makespan == reference.result.makespan
+        assert fast.result.total_tardiness == reference.result.total_tardiness
+        assert fast.samples == reference.samples == 200
+
+
 def test_paper_sa_rl5_time_budget_stops_early_and_counts_iterations() -> None:
     instance = make_toy_instance()
     unbounded = run_paper_sa_rl(instance, PaperSARLConfig(max_iterations=40, seed=5))

@@ -34,7 +34,7 @@ OPERATOR_POOLS: dict[str, tuple[str, ...]] = {
     "full": ACTIONS_TW,
 }
 
-# Individual guided-operator ablation (reviewer comment R1-16). Two directions:
+# Individual guided-operator ablation (article Table 8). Two directions:
 #   add-gN  = generic + one guided operator (stand-alone effect vs generic);
 #   drop-gN = full minus one guided operator (marginal effect vs full).
 # Note: g3/g4 fall back to g1/g2 when no truck is tardy, so on cells without
@@ -87,18 +87,18 @@ def _vaa(instance: CrossDockInstance, seed: int, budget_sec: float | None) -> di
     }
 
 
-def _paper_sa_rl(iterations: int) -> MethodFn:
+def _paper_sa_rl(iterations: int, fast: bool = False) -> MethodFn:
     def method(instance: CrossDockInstance, seed: int, budget_sec: float | None) -> dict:
         run = run_paper_sa_rl(
             instance,
-            PaperSARLConfig(max_iterations=iterations, seed=seed),
+            PaperSARLConfig(max_iterations=iterations, seed=seed, fast_evaluation=fast),
         )
         return {"makespan": run.result.makespan, "runtime_sec": run.runtime_sec}
 
     return method
 
 
-def _extended_sa_rl(iterations: int) -> MethodFn:
+def _extended_sa_rl(iterations: int, fast: bool = False) -> MethodFn:
     """Paper-SA-RL5 search unchanged; score is makespan + lambda * tardiness."""
 
     def method(instance: CrossDockInstance, seed: int, budget_sec: float | None) -> dict:
@@ -110,6 +110,7 @@ def _extended_sa_rl(iterations: int) -> MethodFn:
                 tardiness_weight=weight,
                 seed=seed,
                 name="Extended-SA-RL5",
+                fast_evaluation=fast,
             ),
         )
         return {
@@ -122,7 +123,7 @@ def _extended_sa_rl(iterations: int) -> MethodFn:
     return method
 
 
-def _sa_rl_timematch(extended: bool) -> MethodFn:
+def _sa_rl_timematch(extended: bool, fast: bool = False) -> MethodFn:
     """SA-RL5 given a wall-clock budget instead of an iteration count.
 
     Budget-fairness check: `budget_sec` is the runtime that v2-GILS-uniform-1000
@@ -142,6 +143,7 @@ def _sa_rl_timematch(extended: bool) -> MethodFn:
                 tardiness_weight=weight,
                 seed=seed,
                 name="Extended-SA-RL5" if extended else "Paper-SA-RL5",
+                fast_evaluation=fast,
             ),
         )
         return {
@@ -330,6 +332,11 @@ METHOD_REGISTRY: dict[str, MethodFn] = {
     "Extended-SA-RL5-1000": _extended_sa_rl(1000),
     "Paper-SA-RL5-timematch": _sa_rl_timematch(extended=False),
     "Extended-SA-RL5-timematch": _sa_rl_timematch(extended=True),
+    # SA-RL5 scored with the same FastEvaluator as VAA-GILS (evaluator-matched check)
+    "Paper-SA-RL5-fast-1000": _paper_sa_rl(1000, fast=True),
+    "Extended-SA-RL5-fast-1000": _extended_sa_rl(1000, fast=True),
+    "Paper-SA-RL5-fast-timematch": _sa_rl_timematch(extended=False, fast=True),
+    "Extended-SA-RL5-fast-timematch": _sa_rl_timematch(extended=True, fast=True),
     "VAA-QRL-50": _vaa_qrl(50),
     "VAA-QRL-300": _vaa_qrl(300),
     "VAA-QRL-1000": _vaa_qrl(1000),

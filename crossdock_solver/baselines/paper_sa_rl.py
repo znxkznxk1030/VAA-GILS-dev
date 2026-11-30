@@ -10,6 +10,7 @@ from crossdock_solver.alns.acceptance import accept_by_sa
 from crossdock_solver.baselines.random_baseline import BaselineRun
 from crossdock_solver.baselines.vaa import vaa_solution
 from crossdock_solver.core.evaluator import ScheduleResult, evaluate_solution
+from crossdock_solver.core.fast_evaluator import FastEvaluator
 from crossdock_solver.core.feasibility import check_feasible
 from crossdock_solver.core.solution import Solution
 from crossdock_solver.data.instance import CrossDockInstance, DestinationId, DoorId, TruckId
@@ -28,6 +29,13 @@ class PaperSARLConfig:
 
     The default threshold tuple matches the paper's SA-RL5 setting:
     (lambda_1, lambda_2, lambda_3, lambda_4) = (5, 10, 15, 20).
+
+    `fast_evaluation=True` scores candidates with the same FastEvaluator that
+    VAA-GILS uses instead of the reference `evaluate_solution` (which repeats the
+    feasibility check and builds full result metadata). Both compute the same
+    makespan and tardiness, so the search is unchanged; only its speed differs.
+    The best solution is re-evaluated with the reference evaluator at the end,
+    as in VAA-GILS.
     """
 
     max_iterations: int = 300
@@ -42,6 +50,7 @@ class PaperSARLConfig:
     tardiness_weight: float = 0.0
     seed: int | None = None
     name: str = "Paper-SA-RL5"
+    fast_evaluation: bool = False
 
 
 def run_paper_sa_rl(
@@ -63,8 +72,15 @@ def run_paper_sa_rl(
 
     current = initial_solution.copy() if initial_solution is not None else vaa_solution(instance)
     weight = config.tardiness_weight
-    current_result = evaluate_solution(instance, current)
-    current_score = _score(current_result, weight)
+    fast = FastEvaluator(instance, tardiness_weight=weight) if config.fast_evaluation else None
+
+    def evaluate(solution: Solution) -> tuple[ScheduleResult | None, float]:
+        if fast is not None:
+            return None, fast.evaluate(solution).objective
+        result = evaluate_solution(instance, solution)
+        return result, _score(result, weight)
+
+    current_result, current_score = evaluate(current)
     best = current.copy()
     best_result = current_result
     best_score = current_score
@@ -101,8 +117,7 @@ def run_paper_sa_rl(
         )
 
         candidate = NEIGHBORHOODS[action](instance, current, rng)
-        candidate_result = evaluate_solution(instance, candidate)
-        candidate_score = _score(candidate_result, weight)
+        candidate_result, candidate_score = evaluate(candidate)
 
         reward = 1.0 if candidate_score <= current_score else 0.0
         next_no_improvement = 0 if reward > 0 else no_improvement_count + 1
@@ -135,7 +150,7 @@ def run_paper_sa_rl(
     return BaselineRun(
         name=f"{config.name}-{config.max_iterations}",
         solution=best,
-        result=best_result,
+        result=best_result if fast is None else evaluate_solution(instance, best),
         runtime_sec=time.perf_counter() - start_time,
         samples=iterations_done,
     )

@@ -1,0 +1,15 @@
+# Fill in the authors, the repository URL, the release date and the article on publication.
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the accompanying article."
+title: "VAA-GILS: compound-truck cross-docking scheduling with release times and soft due dates"
+type: software
+authors:
+  - name: "The VAA-GILS authors"
+version: "1.0.0"
+license: MIT
+keywords:
+  - cross-docking
+  - compound truck
+  - truck scheduling
+  - iterated local search
+  - constraint programming

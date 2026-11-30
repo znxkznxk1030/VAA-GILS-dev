@@ -1,4 +1,4 @@
-"""Statistical analysis for the APIEMS paper: Wilcoxon tests + budget curves.
+"""Statistical analysis: Wilcoxon tests and budget curves (article Section 5.1 and Table 9).
 
 scipy is unusable in this environment (NumPy-1.x-built binaries), so the
 Wilcoxon signed-rank test is implemented here: exact null distribution for

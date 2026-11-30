@@ -15,8 +15,12 @@ Definitions
                    methods have five.
     vs CP-SAT(a)   the same formula with the CP-SAT reference objective in place
                    of J_bo, over the instances that have a CP-SAT reference. For
-                   S this is the 300 s run in k1_results.jsonl; for M it is the
+                   S this is the 300 s run in k1_results.jsonl, except S-medium and
+                   S-tight instances 0-4, whose 2026-07-06 runs were cut short and
+                   were repeated (300 s rerun in cpsat_rerun.jsonl); for M it is the
                    600 s rerun in cpsat_rerun.jsonl (L has no feasible reference).
+                   Rerun records whose wall-clock time exceeds their perf_counter
+                   time by more than 15 s (machine suspended) are not references.
 
 Usage:
     python experiments/table4_delta_bo.py
@@ -32,6 +36,7 @@ import statistics
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "outputs" / "k1_results.jsonl"
 CPSAT_RERUN = ROOT / "outputs" / "cpsat_rerun.jsonl"
+SUSPEND_TOLERANCE = 15.0  # seconds; same rule as experiments/cpsat_rerun.py
 TABLE4_METHODS = (
     ("VAA", "VAA"),
     ("Paper-SA-RL5", "Paper-SA-RL5-1000"),
@@ -77,8 +82,9 @@ def main() -> None:
             cpsat_reference[key] = value
         runs[record["method"]][key].append(value)
 
-    # The M references in Table 4 come from the CP-SAT rerun; they never improve on
-    # the best observed value, but they are included in J_bo for completeness.
+    # The M references (and S-medium/S-tight instances 0-4) come from the CP-SAT
+    # rerun. Every feasible rerun solution counts toward J_bo, but only runs that
+    # were not suspended serve as references.
     for line in CPSAT_RERUN.read_text().splitlines():
         if not line.strip():
             continue
@@ -88,7 +94,8 @@ def main() -> None:
             continue
         key = _instance(record)
         best_observed[key] = min(best_observed.get(key, value), value)
-        cpsat_reference[key] = value
+        if record["wall_sec"] - record["runtime_sec"] <= SUSPEND_TOLERANCE:
+            cpsat_reference[key] = value
 
     print(f"{'condition':<10}{'method':<17}{'mean obj.':>11}{'s.d.':>10}{'Δbo(%)':>9}{'vs CP-SAT(%)':>14}{'runs':>6}")
     for size in SIZES:

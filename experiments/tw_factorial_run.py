@@ -1,4 +1,4 @@
-"""Factorial experiment on the two time-constraint factors (reviewer comment R1-13).
+"""Factorial experiment on the two time-constraint factors (article Table 10 and Table A1).
 
 The main experiments use only two (rho, delta) combinations, (0.25, 0.60) and
 (0.50, 0.35), so the release spread and the due-date slack change together.
