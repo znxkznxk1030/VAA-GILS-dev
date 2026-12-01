@@ -21,7 +21,7 @@ Test set: 3 sizes (S, M, L) × 3 time-constraint levels (none, medium, tight) ×
 | M with time constraints | CP-SAT finds feasible solutions in 600 s without proving optimality; VAA-GILS is 0.12–0.26% below them on average |
 | L | CP-SAT returns no feasible solution within 600 s; VAA-GILS needs about 1.4 s |
 | Mean run time of VAA-GILS | S 0.06 s, M 0.30 s, L 1.37 s |
-| SA-RL5 given the same run time as VAA-GILS | the SA-RL5 objective is 1.31% higher on average, and SA-RL5 is better on none of the 180 instances |
+| SA-RL5 given the same run time and the same fast evaluator as VAA-GILS | the SA-RL5 objective is 0.52% higher on average, and SA-RL5 is better on 1 of the 180 instances (1.31% and 0 of 180 with its original evaluator) |
 
 CP-SAT references: 300 s for all 20 S instances per level, 600 s for 2 M and 2 L instances per level.
 
@@ -77,7 +77,7 @@ Run every script from the repository root, e.g. `python -m experiments.k1_summar
 | `Paper-SA-RL5-1000` | Paper-SA-RL5 (no time constraints) |
 | `Extended-SA-RL5-1000` | Extended SA-RL5 (medium and tight time constraints) |
 | `*-SA-RL5-timematch` | time-matched comparison (Table 5) |
-| `*-SA-RL5-fast-1000`, `*-SA-RL5-fast-timematch` | SA-RL5 scored with the fast evaluator of VAA-GILS (supplementary, not in the article) |
+| `*-SA-RL5-fast-1000`, `*-SA-RL5-fast-timematch` | SA-RL5 scored with the fast evaluator of VAA-GILS (Table 5; `*-fast-1000` checks that both evaluators give the same results) |
 | `v2-GILS-uniform-1000` | **VAA-GILS with uniform operator selection (proposed default)** |
 | `v2-GILS-1000`, `v2-GILS-dqn-1000` | tabular Q-learning and DQN selection (ablation) |
 | `v2-GILS-{generic,critical,full}-1000` | operator-set ablation (Table 6) |

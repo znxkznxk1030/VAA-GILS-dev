@@ -109,8 +109,20 @@ def summarize() -> None:
         print("  mismatch:", k, objective(old[reference_key(k)]), objective(new[k]))
     for prefix in ("Paper-SA-RL5-fast-1000", "Extended-SA-RL5-fast-1000"):
         keys = [k for k in new if k.startswith(prefix + "|")]
-        print(f"supplementary {prefix}: same objective as the reference SA-RL5 in "
+        print(f"{prefix}: same objective as the reference SA-RL5 in "
               f"{sum(not differs(k) for k in keys)}/{len(keys)} runs")
+    # instance level (replication means): fast vs reference SA-RL5 with time constraints (article Section 4.3)
+    by_inst = defaultdict(lambda: defaultdict(list))
+    for k, r in new.items():
+        if r["method"] in ("Extended-SA-RL5-fast-1000", "Extended-SA-RL5-1000"):
+            by_inst[(r["size_class"], r["tw_tightness"], r["index"])][r["method"]].append(objective(r))
+    diffs = [100 * (statistics.mean(m["Extended-SA-RL5-fast-1000"]) - statistics.mean(m["Extended-SA-RL5-1000"]))
+             / statistics.mean(m["Extended-SA-RL5-1000"]) for m in by_inst.values() if len(m) == 2]
+    if diffs:
+        from experiments.k1_stats import wilcoxon_signed_rank
+        p, _ = wilcoxon_signed_rank(diffs)
+        print(f"Extended SA-RL5 fast vs reference, instance level: n={len(diffs)}, mean {statistics.mean(diffs):+.3f}%, "
+              f"two-sided Wilcoxon p={p:.2f}")
     times = defaultdict(list)
     old_times = defaultdict(list)
     for k, r in new.items():

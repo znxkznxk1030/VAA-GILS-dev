@@ -1,7 +1,8 @@
 valid records 2880/2880; suspended attempts 0
 Table 4 methods: 1980 reruns, objective differs from k1_results: 0
-supplementary Paper-SA-RL5-fast-1000: same objective as the reference SA-RL5 in 300/300 runs
-supplementary Extended-SA-RL5-fast-1000: same objective as the reference SA-RL5 in 273/600 runs
+Paper-SA-RL5-fast-1000: same objective as the reference SA-RL5 in 300/300 runs
+Extended-SA-RL5-fast-1000: same objective as the reference SA-RL5 in 273/600 runs
+Extended SA-RL5 fast vs reference, instance level: n=120, mean -0.029%, two-sided Wilcoxon p=0.31
 ALL VALID
 size tw      method                      sequential s  main batch s
 L    medium  Extended-SA-RL5-1000                0.85          1.49
