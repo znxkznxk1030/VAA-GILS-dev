@@ -1,0 +1,50 @@
+timing rerun: executed 0 jobs -> /Users/yskim/Documents/Codex/2026-06-30/files-mentioned-by-the-user-codex/outputs/timing_sequential.jsonl
+valid records 2880/2880; suspended attempts 0; objective differs from k1_results: 327
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|0|0 3810.6899999999996 3802.739999999999
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|0|1 3767.829999999999 3798.83
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|0|2 3764.4899999999993 3809.22
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|0|4 3769.0899999999992 3765.9099999999994
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|1|0 5468.07 5467.360000000001
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|1|1 5465.26 5466.56
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|1|2 5480.120000000001 5467.56
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|1|3 5480.120000000001 5464.68
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|1|4 5464.110000000001 5472.83
+  mismatch: Extended-SA-RL5-fast-1000|test|S|uniform|medium|2|0 6050.49 6044.93
+INCOMPLETE
+size tw      method                      sequential s  main batch s
+L    medium  Extended-SA-RL5-1000                0.85          1.49
+L    medium  Extended-SA-RL5-fast-1000           0.31           nan
+L    medium  VAA                                 0.01          0.02
+L    medium  v2-GILS-uniform-1000                1.40          2.47
+L    none    Paper-SA-RL5-1000                   1.15          1.95
+L    none    Paper-SA-RL5-fast-1000              0.58           nan
+L    none    VAA                                 0.01          0.02
+L    none    v2-GILS-uniform-1000                1.38          2.37
+L    tight   Extended-SA-RL5-1000                0.84          1.57
+L    tight   Extended-SA-RL5-fast-1000           0.31           nan
+L    tight   VAA                                 0.01          0.02
+L    tight   v2-GILS-uniform-1000                1.32          2.45
+M    medium  Extended-SA-RL5-1000                0.31          0.54
+M    medium  Extended-SA-RL5-fast-1000           0.11           nan
+M    medium  VAA                                 0.00          0.00
+M    medium  v2-GILS-uniform-1000                0.29          0.50
+M    none    Paper-SA-RL5-1000                   0.38          0.60
+M    none    Paper-SA-RL5-fast-1000              0.16           nan
+M    none    VAA                                 0.00          0.00
+M    none    v2-GILS-uniform-1000                0.29          0.47
+M    tight   Extended-SA-RL5-1000                0.31          0.52
+M    tight   Extended-SA-RL5-fast-1000           0.10           nan
+M    tight   VAA                                 0.00          0.01
+M    tight   v2-GILS-uniform-1000                0.31          0.52
+S    medium  Extended-SA-RL5-1000                0.11          0.17
+S    medium  Extended-SA-RL5-fast-1000           0.03           nan
+S    medium  VAA                                 0.00          0.00
+S    medium  v2-GILS-uniform-1000                0.06          0.09
+S    none    Paper-SA-RL5-1000                   0.11          0.16
+S    none    Paper-SA-RL5-fast-1000              0.04           nan
+S    none    VAA                                 0.00          0.00
+S    none    v2-GILS-uniform-1000                0.06          0.09
+S    tight   Extended-SA-RL5-1000                0.10          0.16
+S    tight   Extended-SA-RL5-fast-1000           0.03           nan
+S    tight   VAA                                 0.00          0.00
+S    tight   v2-GILS-uniform-1000                0.06          0.09

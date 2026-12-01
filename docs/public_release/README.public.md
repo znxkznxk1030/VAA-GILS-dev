@@ -7,7 +7,25 @@ A compound truck arrives with freight for several destinations, partially unload
 - a MILP model (PuLP/CBC) and a CP-SAT model (Google OR-Tools) of the problem,
 - **VAA-GILS**, a Vogel approximation algorithm-based guided iterated local search with bottleneck-guided operators, best-improvement descent and kick restarts,
 - the compared methods (VAA, a reimplementation of SA-RL5 by Shahmardan and Sajadieh (2020) and its extension to the time-constrained objective, learned operator-selection variants),
-- the instance generator, the experiment and summary scripts, and the raw results behind every table and figure.
+- the instance generator, the experiment and summary scripts, and the raw results behind every table and figure,
+- the solver logs of every CP-SAT reference run and the logs of the experiment batches.
+
+## Main results
+
+Test set: 3 sizes (S, M, L) × 3 time-constraint levels (none, medium, tight) × 20 instances, 5 replications per instance, 1,000 iterations per run, Apple M2, one job at a time. Objective: makespan + total tardiness (minimized).
+
+| | Result |
+|---|---|
+| S without time constraints | CP-SAT proves optimality on all 20 instances; VAA-GILS is 0.23% above the optimum on average |
+| S (all three levels) and M without time constraints | VAA-GILS is 0.11–0.23% above the CP-SAT references on average |
+| M with time constraints | CP-SAT finds feasible solutions in 600 s without proving optimality; VAA-GILS is 0.12–0.26% below them on average |
+| L | CP-SAT returns no feasible solution within 600 s; VAA-GILS needs about 1.4 s |
+| Mean run time of VAA-GILS | S 0.06 s, M 0.30 s, L 1.37 s |
+| SA-RL5 given the same run time as VAA-GILS | the SA-RL5 objective is 1.31% higher on average, and SA-RL5 is better on none of the 180 instances |
+
+CP-SAT references: 300 s for all 20 S instances per level, 600 s for 2 M and 2 L instances per level.
+
+Section numbers and tables refer to the article; `outputs/*_summary.txt` and the summary scripts below give every number.
 
 ## Installation
 
@@ -31,17 +49,25 @@ python experiments/audit_consistency.py   # regenerates all summaries and checks
 
 | Result in the article | Raw results (`outputs/`) | Summary | Experiment |
 |---|---|---|---|
-| Table 4, Section 5.1 | `k1_results.jsonl`, `cpsat_rerun.jsonl` | `table4_delta_bo.py`, `k1_summary.py`, `k1_stats.py` | `k1_run.py`, `cpsat_rerun.py` |
-| Table 5 (time-matched comparison) | `budget_fairness.jsonl` | `budget_fairness.py summary` | `budget_fairness.py` |
+| Table 4, Section 5.1 | `k1_results.jsonl`, `cpsat_rerun.jsonl`, `timing_sequential.jsonl` (run times) | `table4_delta_bo.py`, `k1_summary.py`, `k1_stats.py`, `timing_rerun.py summary` | `k1_run.py`, `cpsat_rerun.py`, `timing_rerun.py` |
+| Table 5 (time-matched comparison) | `budget_fairness_sequential.jsonl` | `budget_fairness_sequential.py summary` | `budget_fairness_sequential.py` |
 | Table 6, Figure 5 (operator sets) | `b1_guided_ablation.jsonl` | `b1_summary.py`, `make_figures.py` | `b1_run.py` |
 | Table 7 (engine components) | `b2_component_ablation.jsonl` | `b2_summary.py` | `b2_run.py` |
 | Table 8 (individual operators) | `b1_individual.jsonl` | `b1_individual_summary.py` | `b1_individual_run.py` |
 | Table 9 (selection policies) | `k1_results.jsonl` | `k1_stats.py`, `k1_summary.py` | `k1_run.py` |
-| Table 10, Table A1 (arrival spread and due-date slack) | `tw_factorial.jsonl` | `tw_factorial_summary.py` | `tw_factorial_run.py` |
+| Table 10, Table A1, Section 5.5 (arrival spread and due-date slack) | `tw_factorial.jsonl` | `tw_factorial_summary.py`, `tw_delta_analysis.py` | `tw_factorial_run.py` |
 | Figure 6 (tardiness weight) | `lambda_sensitivity.jsonl` | `lambda_summary.py`, `make_figures.py` | `lambda_sensitivity.py` |
 | Acceptance rule (tuning set) | `acceptance_tuning.jsonl` | `acceptance_tuning.py` | `acceptance_tuning.py` |
 
-Run every script from the repository root, e.g. `python -m experiments.k1_summary`. Experiment runners append to `outputs/*.jsonl` and skip jobs that are already recorded. See [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) for seeds, CP-SAT settings and how the CP-SAT reference runs were checked.
+Run every script from the repository root, e.g. `python -m experiments.k1_summary`. Experiment runners append to `outputs/*.jsonl` and skip jobs that are already recorded. See [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) for seeds, CP-SAT settings, how the CP-SAT reference runs were checked, an index of the logs, and which records were superseded.
+
+## Run records and logs
+
+- **Run records** (`outputs/*.jsonl`): one JSON line per run with the method, instance (pool, size, time-constraint level, index), instance seed, method seed, objective, makespan, total tardiness and run time. CP-SAT reruns also store the solver status, the lower bound and the wall-clock time; sequential reruns store the wall-clock time so that interrupted runs can be recognized.
+- **Summaries** (`outputs/*_summary.txt`, `k1_summary.txt`, `k1_stats.txt`, `table4_delta_bo.txt`): the exact output of the summary scripts, checked byte for byte by `audit_consistency.py`.
+- **Logs** (`outputs/logs/`): the full OR-Tools search log of every CP-SAT reference run (`cpsat_rerun_*.log`), the timeline of the main batch (`pipeline.log`, `step*.log`), DQN training, the factorial experiment, the run-time re-measurement and the time-matched comparison.
+- **Trained policies** (`outputs/models/`): DQN weights and training histories used by the learned selection variant.
+- Absolute local paths in logs were replaced by repository-relative paths.
 
 ## Method names (code and article)
 
@@ -51,6 +77,7 @@ Run every script from the repository root, e.g. `python -m experiments.k1_summar
 | `Paper-SA-RL5-1000` | Paper-SA-RL5 (no time constraints) |
 | `Extended-SA-RL5-1000` | Extended SA-RL5 (medium and tight time constraints) |
 | `*-SA-RL5-timematch` | time-matched comparison (Table 5) |
+| `*-SA-RL5-fast-1000`, `*-SA-RL5-fast-timematch` | SA-RL5 scored with the fast evaluator of VAA-GILS (supplementary, not in the article) |
 | `v2-GILS-uniform-1000` | **VAA-GILS with uniform operator selection (proposed default)** |
 | `v2-GILS-1000`, `v2-GILS-dqn-1000` | tabular Q-learning and DQN selection (ablation) |
 | `v2-GILS-{generic,critical,full}-1000` | operator-set ablation (Table 6) |
@@ -71,8 +98,9 @@ The `v2-` prefix marks the final engine with greedy acceptance.
 | `crossdock_solver/rl/` | tabular and DQN selection policies |
 | `crossdock_solver/exact/` | MILP (PuLP/CBC), CP-SAT, combinatorial lower bounds |
 | `experiments/` | seed protocol, method registry, experiment and summary scripts |
-| `outputs/` | raw results, summaries, CP-SAT logs, trained DQN weights |
+| `outputs/` | run records (`*.jsonl`), summaries (`*.txt`), logs (`logs/`), trained DQN weights (`models/`) |
 | `paper/figures/` | Figures 5 and 6 as generated by `experiments/make_figures.py` |
+| `docs/REPRODUCIBILITY.md` | seeds, CP-SAT settings and reruns, run-time measurement, log index, superseded records |
 
 ## Notes
 

@@ -12,13 +12,13 @@ python experiments/audit_consistency.py   # 약 2분, 파일을 바꾸지 않음
 
 | 원고 | 결과 파일 (`outputs/`) | 요약 스크립트 (`experiments/`) | 실행 스크립트 |
 |---|---|---|---|
-| Table 4, 5.1절 수치 | `k1_results.jsonl`, `cpsat_rerun.jsonl` | `table4_delta_bo.py`, `k1_summary.py`, `k1_stats.py` | `k1_run.py`, `cpsat_rerun.py` |
-| Table 5 | `budget_fairness.jsonl` (+ `k1_results.jsonl`의 GILS 실행 시간) | `budget_fairness.py summary` | `budget_fairness.py` |
+| Table 4, 5.1절 수치 | `k1_results.jsonl`, `cpsat_rerun.jsonl`, 실행 시간은 `timing_sequential.jsonl` | `table4_delta_bo.py`, `k1_summary.py`, `k1_stats.py`, `timing_rerun.py summary` | `k1_run.py`, `cpsat_rerun.py`, `timing_rerun.py` |
+| Table 5 | `budget_fairness_sequential.jsonl` (예산은 `timing_sequential.jsonl`의 GILS 실행 시간) | `budget_fairness_sequential.py summary` | `budget_fairness_sequential.py` |
 | Table 6, Figure 5 | `b1_guided_ablation.jsonl` | `b1_summary.py` (Figure 5는 `make_figures.py`가 이 출력의 값을 사용) | `b1_run.py` |
 | Table 7 | `b2_component_ablation.jsonl` | `b2_summary.py` | `b2_run.py` |
 | Table 8 | `b1_individual.jsonl` (+ `b1_guided_ablation.jsonl`) | `b1_individual_summary.py` | `b1_individual_run.py` |
 | Table 9, 5.3절 | `k1_results.jsonl` | `k1_stats.py`, `k1_summary.py` | `k1_run.py` |
-| Table 10, Table A1 | `tw_factorial.jsonl` | `tw_factorial_summary.py` | `tw_factorial_run.py` |
+| Table 10, Table A1, 5.5절의 δ 분석 | `tw_factorial.jsonl` | `tw_factorial_summary.py`, `tw_delta_analysis.py` | `tw_factorial_run.py` |
 | Figure 6, 5.4절 | `lambda_sensitivity.jsonl` → `lambda_curve.json` | `lambda_summary.py`, `make_figures.py` | `lambda_sensitivity.py` |
 | 4.3절 수락 규칙 선정 | `acceptance_tuning.jsonl` (조정 집합) | `acceptance_tuning.py` | `acceptance_tuning.py` |
 
@@ -35,10 +35,13 @@ python experiments/audit_consistency.py   # 약 2분, 파일을 바꾸지 않음
 ## 3. CP-SAT 설정과 기록
 
 - OR-Tools 9.15.6755, 8개 스레드(`num_search_workers = 8`), 시드는 지정하지 않음. 다중 스레드 탐색이어서 같은 설정으로도 실행마다 기준해가 달라질 수 있다(원고 4.3절).
-- 제한시간: S 300초(`k1_results.jsonl`의 `CPSAT-300`, 조건당 20개), M과 L 600초(`cpsat_rerun.jsonl`, 조건당 2개). 한 건씩 순차로 실행한다.
-- 실행 로그: `outputs/logs/cpsat_rerun_M.log`, `cpsat_rerun_L.log`, `cpsat_rerun_retry.log`, `cpsat_rerun_retry2.log`, `cpsat_s20.log`.
+- 원고의 CP-SAT 기준해는 모두 `experiments/cpsat_rerun.py`로 한 건씩 순차 실행한 결과다(`cpsat_rerun.jsonl`): S 60건(300초, 조건당 20개, `CPSAT-300-rerun`), M과 L 12건(600초, 조건당 2개, `CPSAT-600-rerun`). 보고하는 계산 시간은 모형 구성을 포함한 실제 경과 시간이다.
+- 최적성 증명: S-none 20개 전부(최장 57초), S-medium 9, 18, S-tight 0, 3, 6(재실행), S-medium 13(이전 실행에서 증명, 재실행도 같은 값 4,728.53을 찾았으나 증명하지 못함).
+- 실행 로그: `outputs/logs/cpsat_rerun_S.log`, `cpsat_rerun_M.log`, `cpsat_rerun_L.log`, `cpsat_rerun_retry.log`, `cpsat_rerun_retry2.log`, `cpsat_s20.log`.
 
-**2026-07-06 기록의 정정.** `k1_results.jsonl`의 `CPSAT-600` 12건 가운데 M과 L의 시간 제약 조건 8건은 CPU 계산 시간 21–355초(M 21–94초, L 97–355초)에 UNKNOWN으로 끝났다. 직전 실행과의 실제 시각 간격이 10–72분이어서, 장비가 멈춘 동안 CP-SAT의 실제 경과 시간 기준 제한시간만 흐른 것으로 판단했다. 이 기록은 목적값이 없어 원고의 어떤 수치에도 들어가지 않는다. M과 L 12건은 `experiments/cpsat_rerun.py`로 다시 실행했다. 재실행은 절전을 막은 상태(`caffeinate -i`)에서 한 건씩 수행했고, 실제 경과 시간(`wall_sec`)과 계산 시간(`runtime_sec`)을 함께 기록해 둘의 차이가 15초를 넘는 실행은 결과로 쓰지 않고 다시 실행했다. `cpsat_rerun.jsonl`의 24건 중 12건이 이렇게 제외되었고, 남은 12건(계산 시간 570–605초)이 원고의 M 기준해다. 답변서의 저자 자체 수정 사항 A1, A2, A7에 해당한다.
+**원래 기록과 재실행.** `k1_results.jsonl`의 원래 CP-SAT 기록(`CPSAT-300`, `CPSAT-600`)은 `k1_run.py`가 두 건씩 동시에 실행한 것이고(`workers=2`), 그중 18건(S-medium 5, S-tight 5, M 4, L 4)은 장비가 멈춘 동안 제한시간만 흘러 계산 시간 21–355초에 증명 없이 끝났다. 이 기록은 남겨 두되 기준해로 쓰지 않는다. 재실행은 절전을 막은 상태(`caffeinate -i`)에서 한 건씩 수행했고, 실제 경과 시간(`wall_sec`)과 계산 시간(`runtime_sec`)의 차가 15초를 넘는 실행은 결과로 쓰지 않고 다시 실행했다(S 재실행 중 10건, M과 L 재실행 중 12건이 이렇게 제외됨). S 시간 제약 기준해 40개 가운데 36개는 원래 기록과 같았고 4개는 0.1% 이내로 달랐으며, Table 4의 값은 바뀌지 않았다. 답변서의 저자 자체 수정 사항 A1에 해당한다.
+
+**실행 시간과 동일 실행 시간 비교.** 원래 메타휴리스틱 실행(`k1_run.py search`)은 6개 작업을 동시에 실행했다. Table 4의 실행 시간은 `experiments/timing_rerun.py`로 VAA, SA-RL5, GILS-uniform의 1,980회를 한 건씩 다시 실행해 잰 값이며(`timing_sequential.jsonl`), 목적값은 원래 기록과 모두 같다. Table 5는 이 GILS 실행 시간을 예산으로 `experiments/budget_fairness_sequential.py`가 SA-RL5를 한 건씩 다시 실행한 결과다. 같은 파일에는 VAA-GILS와 같은 고속 평가기를 쓴 SA-RL5(`*-fast-*`)의 결과도 보조 자료로 들어 있다(원고에는 보고하지 않음, 진단은 `outputs/sa_rl5_evaluator_check.txt`).
 
 **그 밖의 실행 시간 이상값.** `k1_results.jsonl`의 반복 200회 GILS 실행 6건(L-tight 인스턴스 2)은 같은 순간에 함께 약 635초로 기록되었다. 반복 횟수로 종료되므로 목적값은 영향을 받지 않았고, 이 실행 시간은 원고에 쓰이지 않는다(원고의 실행 시간은 반복 1,000회 실행과 CP-SAT 기록에서만 나온다).
 

@@ -1,0 +1,7 @@
+Gain over SA-RL5 by due-date slack delta (factorial experiment, 240 instances per level)
+ delta  late trucks  GILS obj/H  SA-GILS ms  SA-GILS tard.  VAA tard. removed SA   GILS  gain vs SA-RL5
+         in VAA (%)                    (/H)           (/H)                   (%)    (%)             (%)
+   inf          0.0       1.277       0.016          0.000                     -      -           +1.24
+  1.00         40.5       2.605       0.013          0.079                   8.0   13.2           +3.17
+  0.60         99.8       8.575       0.018          0.083                   0.9    2.0           +1.20
+  0.35        100.0      13.325       0.019          0.087                   0.5    1.2           +0.80

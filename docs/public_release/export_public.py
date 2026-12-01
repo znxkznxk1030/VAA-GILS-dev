@@ -3,7 +3,7 @@
 Usage:
     python docs/public_release/export_public.py <target_dir> [--force]
 
-Only git-tracked files on the allow-list are copied; the manuscript, review material, reference PDFs,
+Only files on the allow-list that git tracks or would track (untracked but not ignored) are copied; the manuscript, review material, reference PDFs,
 presentations and tooling for the paper are never copied. Absolute local paths inside text files are
 rewritten as repository-relative paths. README, LICENSE, requirements, CITATION, .gitignore and the
 reproducibility guide are taken from docs/public_release/. Finally the target is scanned for personal
@@ -67,8 +67,10 @@ WARN = [
 
 
 def tracked_files() -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
-    return [p for p in out.decode().split("\0") if p]
+    """Files git tracks plus untracked files that are not ignored, as they are on disk now."""
+    cmd = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+    out = subprocess.run(cmd, cwd=ROOT, capture_output=True, check=True).stdout
+    return sorted({p for p in out.decode().split("\0") if p and (ROOT / p).is_file()})
 
 
 def selected(path: str) -> bool:
@@ -133,7 +135,7 @@ def main() -> int:
         shutil.copy2(HERE / name, dst)
 
     size = sum(f.stat().st_size for f in target.rglob("*") if f.is_file()) / 1e6
-    print(f"exported {len(files)} tracked files + {len(TEMPLATES)} release files to {target} ({size:.1f} MB)")
+    print(f"exported {len(files)} files + {len(TEMPLATES)} release files to {target} ({size:.1f} MB)")
     blocked = scan(target)
     print("OK: nothing blocking found" if not blocked else f"FAILED: {blocked} blocking finding(s)")
     return 1 if blocked else 0

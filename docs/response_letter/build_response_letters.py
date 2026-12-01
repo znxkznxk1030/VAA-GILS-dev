@@ -149,12 +149,15 @@ def letter(rev_no):
     body.append(heading('Additional Revisions by the Authors (저자 자체 수정 사항)'))
     body.append(text_para('심사의견에서 지적되지는 않았으나 수정 과정에서 함께 고친 사항은 다음과 같습니다.', BLUE))
     body.append(blank())
-    for a_id, a_text, a_loc in AUTHOR_REVISIONS:
-        body.append(bullet1(f'{a_id}. {a_text}'))
+    for a_id, a_title, a_paras, a_loc in AUTHOR_REVISIONS:
+        body.append(bullet1(f'{a_id}. {a_title}'))
+        for para_text in a_paras:
+            body.append(text_para(para_text, BLUE))
         for loc in split_locations(a_loc):
             body.append(bullet2(loc))
-    body.append(blank())
-    body.append(text_para(AUTHOR_REVISION_REPLY, BLUE))
+        body.append(blank())
+    if AUTHOR_REVISION_REPLY:
+        body.append(text_para(AUTHOR_REVISION_REPLY, BLUE))
     return ''.join(body)
 
 

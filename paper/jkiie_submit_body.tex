@@ -641,10 +641,10 @@ Paper-SA-RL5와 Extended SA-RL5를 포함한 모든 메타휴리스틱의 종료
 한 반복은 선택된 연산자 하나로 후보해를 생성하고 평가하는 단계이며, GILS는 여기에 개선 시 하강 탐색을 추가로 수행한다.
 원 모델은 CPU 시간으로 종료하지만 본 연구는 모든 방법에 같은 반복 횟수를 부여하였고, 반복당 계산량이 방법마다
 % R1-2: 용어 첫 등장 병기와 통일
-다르므로 실행 시간은 <Table~\ref{tab:main}>에 함께 보고한다. CP-SAT는 인스턴스당 1회, 8개 스레드로 S에 300초(조건당 20개), M과 L에 600초(조건당 2개)를 부여하며, 최적성은 S-none 20개 전부와 S-medium 1개에서 증명된다. 보고하는 CP-SAT 계산 시간은 모형 구성과 솔버 종료 처리를 포함한 실제 경과 시간이므로
+다르므로 실행 시간은 <Table~\ref{tab:main}>에 함께 보고한다. CP-SAT는 인스턴스당 1회, 8개 스레드로 S에 300초(조건당 20개), M과 L에 600초(조건당 2개)를 부여하며, 최적성은 S-none 20개 전부, S-medium 3개, S-tight 3개에서 증명된다(S-medium 1개는 같은 모형의 이전 실행에서 증명되었으며, 기준해 값은 두 실행에서 같다). 보고하는 CP-SAT 계산 시간은 모형 구성과 솔버 종료 처리를 포함한 실제 경과 시간이므로
 % R1 총평(재현성): CP-SAT 실행 방식과 실행 간 기준해 변동 명시
 % R1-3: 구어체를 학술체로
-명목 제한시간(600초)을 다소 초과할 수 있다. CP-SAT 실행은 한 건씩 순차로 수행하였고 계산 시간과 경과 시간이 일치함을 확인하였다. CP-SAT는 다중 스레드 탐색이어서 같은 제한시간에서도 실행마다 기준해가 달라질 수 있다. 실험은 Apple M2 칩(8코어)과 16\,GB 메모리를 갖춘 macOS 환경에서 Python 3.12와 OR-Tools 9.15로 수행하였다.
+명목 제한시간(600초)을 다소 초과할 수 있다. 실행 시간이 결과에 영향을 주는 모든 실험(CP-SAT, 실행 시간 측정, 동일 실행 시간 비교)은 다른 실행과 동시에 수행하지 않고 한 건씩 순차로 수행하였으며, 계산 시간과 경과 시간이 일치함을 확인하였다. CP-SAT는 다중 스레드 탐색이어서 같은 제한시간에서도 실행마다 기준해가 달라질 수 있다. 실험은 Apple M2 칩(8코어)과 16\,GB 메모리를 갖춘 macOS 환경에서 Python 3.12와 OR-Tools 9.15로 수행하였다.
 
 % R2-10: 측정 방법을 별도 절로
 \subsection{4.4 측정 방법}
@@ -701,47 +701,47 @@ $\mathcal{X}_\alpha(\pi)$, 실행 $x$에서 얻은 해의 목적값(식 (16))을
 % R1-1, R1-18, R2-11: CP-SAT 재실행(outputs/cpsat_rerun.jsonl)에 따른 5.1절 정정
 <Table~\ref{tab:main}>에 20개 인스턴스에 대한 시험 결과를 요약한다. CP-SAT가 기준해를 제공한
 실험 조건에서 GILS는 이에 근접하며, 기본 선택 정책인 균등 선택 기준으로 그 격차는
-평균 0.11--0.23\%이다(S의 세 조건과 M-none 기준이며, 학습 선택 정책을 포함한 전체 변형은 0.11--0.48\%, 5.3절). 최적성이 증명된 S-none 20개 인스턴스에서 균등 선택 GILS는 최적해보다 평균 0.23\% 높다. 같은 선택 정책 기준으로 VAA 대비
+평균 0.11--0.23\%이다(S의 세 조건과 M-none 기준이며, 학습 선택 정책을 포함한 전체 변형은 0.11--0.48\%, 5.3절). 최적성이 증명된 S-none 20개 인스턴스에서 균등 선택 GILS는 최적해보다 평균 0.23\% 높고, 최적성이 증명된 S-medium 3개와 S-tight 3개 인스턴스에서는 각각 평균 0.17\%, 0.04\% 높다. 같은 선택 정책 기준으로 VAA 대비
 격차는 평균 2.66\%($n=180$, $p<0.0001$), SA-RL5 대비 격차는 1.44\%($n=60$, $p<0.0001$)이다.
-medium과 tight 조건에서 Extended SA-RL5 대비 격차는 평균 0.93\%($n=120$, $p<0.0001$)이다. 실행 시간은 S/M/L에서 각각 0.09, 0.49, 2.43초이다.
-CP-SAT가 기준해를 반환한 조건에서 CP-SAT의 평균 계산 시간은 S-none 40초, S-medium 245초, S-tight 250초, M-none 603초, M-medium 603초, M-tight 604초로 같은 조건의 GILS(각각 0.09, 0.09, 0.09, 0.47, 0.50, 0.52초)보다
+medium과 tight 조건에서 Extended SA-RL5 대비 격차는 평균 0.93\%($n=120$, $p<0.0001$)이다. 실행 시간은 S/M/L에서 각각 0.06, 0.30, 1.37초이다.
+CP-SAT가 기준해를 반환한 조건에서 CP-SAT의 평균 계산 시간은 S-none 20초, S-medium 293초, S-tight 288초, M-none 603초, M-medium 603초, M-tight 604초로 같은 조건의 GILS(각각 0.06, 0.06, 0.06, 0.29, 0.29, 0.31초)보다
 100배 이상 길다. M의 시간 제약 조건에서는 CP-SAT가 600초 안에 실행 가능해를 반환하였으나 최적성은 증명되지 않았고, 균등 선택 GILS의 목적값은 이 기준해보다 평균 0.12--0.26\% 낮았다. L의 모든 조건에서는 CP-SAT가 제한시간 안에 실행 가능해를 반환하지 못했다.
 
 \begin{table}[H]\centering
 % R1-1: M 세 조건의 vs CP-SAT 열을 재실행 기준해로 채움
-\caption{Table 4. Test results over 20 instances per experimental condition (20 instances $\times$ 5 replications). $\Delta_{bo}$ is the mean relative gap (\%) to the best observed solution, Eq.~(21), and time is the mean per run; s.d. is the sample standard deviation over all runs (VAA is deterministic and run once per instance). The vs CP-SAT column applies Eq.~(21) with the CP-SAT reference in place of the best observed solution and is computed only on the subset for which CP-SAT returned a reference (20 instances per S condition, 2 per M condition); optimality was proven for all 20 S-none instances and one S-medium instance. On that subset the mean CP-SAT runtime is 178 s (S) and 603 s (M). A negative value means that the method is better than the CP-SAT reference, whose optimality is not proven.}
+\caption{Table 4. Test results over 20 instances per experimental condition (20 instances $\times$ 5 replications). $\Delta_{bo}$ is the mean relative gap (\%) to the best observed solution, Eq.~(21), and time is the mean per run; s.d. is the sample standard deviation over all runs (VAA is deterministic and run once per instance). The vs CP-SAT column applies Eq.~(21) with the CP-SAT reference in place of the best observed solution and is computed only on the subset for which CP-SAT returned a reference (20 instances per S condition, 2 per M condition); optimality was proven for all 20 S-none instances and for three S-medium and three S-tight instances. On that subset the mean CP-SAT runtime is 200 s (S) and 603 s (M). A negative value means that the method is better than the CP-SAT reference, whose optimality is not proven.}
 \label{tab:main}\small
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 Condition & Method & Mean obj. ± s.d. & Δbo(\%) & vs CP-SAT(\%) & Time(s)\\
 \midrule
 S-none & VAA & 1497.5 ± 400.3 & 6.61 & +6.61 & 0.00\\
- & Paper-SA-RL5 & 1423.8 ± 383.8 & 1.07 & +1.07 & 0.16\\
- & GILS-uniform & 1412.4 ± 382.0 & 0.23 & +0.23 & 0.09\\
+ & Paper-SA-RL5 & 1423.8 ± 383.8 & 1.07 & +1.07 & 0.11\\
+ & GILS-uniform & 1412.4 ± 382.0 & 0.23 & +0.23 & 0.06\\
 S-medium & VAA & 5447.5 ± 1468.9 & 3.90 & +3.90 & 0.00\\
- & Extended-SA-RL5 & 5302.0 ± 1431.8 & 0.97 & +0.97 & 0.17\\
- & GILS-uniform & 5259.4 ± 1412.1 & 0.17 & +0.17 & 0.09\\
+ & Extended-SA-RL5 & 5302.0 ± 1431.8 & 0.97 & +0.97 & 0.11\\
+ & GILS-uniform & 5259.4 ± 1412.1 & 0.17 & +0.17 & 0.06\\
 S-tight & VAA & 9276.8 ± 2387.6 & 2.91 & +2.91 & 0.00\\
- & Extended-SA-RL5 & 9056.3 ± 2214.9 & 0.61 & +0.61 & 0.16\\
- & GILS-uniform & 9011.9 ± 2206.5 & 0.11 & +0.11 & 0.09\\
+ & Extended-SA-RL5 & 9056.3 ± 2214.9 & 0.61 & +0.61 & 0.10\\
+ & GILS-uniform & 9011.9 ± 2206.5 & 0.11 & +0.11 & 0.06\\
 M-none & VAA & 3030.9 ± 903.6 & 3.72 & +4.94 & 0.00\\
- & Paper-SA-RL5 & 2979.2 ± 860.9 & 1.98 & +1.68 & 0.60\\
- & GILS-uniform & 2929.5 ± 844.2 & 0.28 & +0.23 & 0.47\\
+ & Paper-SA-RL5 & 2979.2 ± 860.9 & 1.98 & +1.68 & 0.38\\
+ & GILS-uniform & 2929.5 ± 844.2 & 0.28 & +0.23 & 0.29\\
 M-medium & VAA & 23025.5 ± 4075.4 & 2.58 & +3.28 & 0.00\\
- & Extended-SA-RL5 & 22821.9 ± 3985.3 & 1.65 & +1.65 & 0.54\\
- & GILS-uniform & 22513.0 ± 3960.7 & 0.25 & $-$0.26 & 0.50\\
-M-tight & VAA & 38903.7 ± 11283.5 & 1.26 & +1.03 & 0.01\\
- & Extended-SA-RL5 & 38811.1 ± 11075.1 & 0.99 & +0.84 & 0.52\\
- & GILS-uniform & 38501.1 ± 11067.3 & 0.13 & $-$0.12 & 0.52\\
-L-none & VAA & 5492.3 ± 1482.2 & 2.17 & --- & 0.02\\
- & Paper-SA-RL5 & 5480.3 ± 1450.5 & 1.94 & --- & 1.95\\
- & GILS-uniform & 5383.9 ± 1423.8 & 0.15 & --- & 2.37\\
-L-medium & VAA & 55611.1 ± 18087.3 & 1.57 & --- & 0.02\\
- & Extended-SA-RL5 & 55544.0 ± 17684.8 & 1.46 & --- & 1.49\\
- & GILS-uniform & 54825.9 ± 17531.9 & 0.11 & --- & 2.47\\
-L-tight & VAA & 119671.9 ± 32475.3 & 0.78 & --- & 0.02\\
- & Extended-SA-RL5 & 119634.3 ± 31842.5 & 0.74 & --- & 1.57\\
- & GILS-uniform & 118863.6 ± 31785.2 & 0.06 & --- & 2.45\\
+ & Extended-SA-RL5 & 22821.9 ± 3985.3 & 1.65 & +1.65 & 0.31\\
+ & GILS-uniform & 22513.0 ± 3960.7 & 0.25 & $-$0.26 & 0.29\\
+M-tight & VAA & 38903.7 ± 11283.5 & 1.26 & +1.03 & 0.00\\
+ & Extended-SA-RL5 & 38811.1 ± 11075.1 & 0.99 & +0.84 & 0.31\\
+ & GILS-uniform & 38501.1 ± 11067.3 & 0.13 & $-$0.12 & 0.31\\
+L-none & VAA & 5492.3 ± 1482.2 & 2.17 & --- & 0.01\\
+ & Paper-SA-RL5 & 5480.3 ± 1450.5 & 1.94 & --- & 1.15\\
+ & GILS-uniform & 5383.9 ± 1423.8 & 0.15 & --- & 1.38\\
+L-medium & VAA & 55611.1 ± 18087.3 & 1.57 & --- & 0.01\\
+ & Extended-SA-RL5 & 55544.0 ± 17684.8 & 1.46 & --- & 0.85\\
+ & GILS-uniform & 54825.9 ± 17531.9 & 0.11 & --- & 1.40\\
+L-tight & VAA & 119671.9 ± 32475.3 & 0.78 & --- & 0.01\\
+ & Extended-SA-RL5 & 119634.3 ± 31842.5 & 0.74 & --- & 0.84\\
+ & GILS-uniform & 118863.6 ± 31785.2 & 0.06 & --- & 1.32\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -759,11 +759,11 @@ Extended SA-RL5)에 그대로 부여하고 시간이 소진될 때까지 반복�
 % R1-3: 구어체를 학술체로
 여기서 $\varPi$는 표의 각 행에 해당하는 시험 인스턴스의 집합(규모별 60개, 전체 180개)이고, $\bar J_{\mathrm{SA}}(\pi)$와 $\bar J_{\mathrm{GILS}}(\pi)$는 인스턴스 $\pi$에서 SA-RL5와 GILS-uniform이 얻은 5회 반복 실행의 평균 목적값이다. GILS-uniform은 연산자를 균등한 확률로 선택하는 제안 방법의 기본 설정이다. SA-RL5는 원 모델의 해법으로, 원 모델이 납기를 다루지 않으므로 none 조건에서는 원 논문 해법의 재구현(Paper-SA-RL5)을, medium과 tight 조건에서는 목적식을 식 (16)으로 확장한 Extended SA-RL5를 사용한다(4.3절). Gain은 두 가지 실행 설정에서 각각 계산한다. 하나는 두 방법을 모두 반복 1{,}000회로 실행한 경우(<Table~\ref{tab:fair}>의 Gain vs 1{,}000 it. 열)이고, 다른 하나는 SA-RL5에 GILS-uniform이 실제로 사용한 실행 시간을 똑같이 부여한 경우(Gain vs same time 열)이다. 식 (16)의 목적식은 최소화하므로 목적값이 작을수록 좋은 해이다. 따라서 Gain이 양수이면 SA-RL5의 목적값이 GILS-uniform보다 크다는 것, 즉 GILS-uniform이 더 좋은 해를 찾았음을 뜻한다. 예를 들어 전체 평균 Gain +1.10\%는 반복 1{,}000회에서 SA-RL5의 목적값이 GILS-uniform보다 평균 1.10\% 크다는 의미이다. 반복 실행의 평균을 인스턴스별로 먼저 구하는 것은 Wilcoxon 검정의 단위(인스턴스당 값 하나)와 일치시키기 위함이다. 이 절의 첫 문단에서 보고한 VAA 대비, SA-RL5 대비 격차와 <Table~\ref{tab:tweff}>, <Table~A1>의 vs VAA, vs SA-RL5 열도 같은 식에서 SA-RL5 자리에 해당 비교 방법을 대입하여 계산한다.
 
-<Table~\ref{tab:fair}>에서 L의 SA-RL5는 평균 1{,}491회로 반복 1{,}000회 비교보다 약 1.5배의 탐색을
+<Table~\ref{tab:fair}>에서 L의 SA-RL5는 평균 1{,}462회로 반복 1{,}000회 비교보다 약 1.5배의 탐색을
 % R1-3: 구어체를 학술체로
-수행하지만(S에서는 GILS가 더 빠르므로 558회), GILS는 모든 규모에서 동일 시간의 SA-RL5보다 좋은 해를 찾았고
+수행하지만(S에서는 GILS가 더 빠르므로 561회), GILS는 모든 규모에서 동일 시간의 SA-RL5보다 좋은 해를 찾았고
 % R1-3: 구어체를 학술체로
-(Gain 전체 평균 +1.30\%, $p<0.0001$) SA-RL5가 우위를 보인 인스턴스는 180개 중 하나도 없었다.
+(Gain 전체 평균 +1.31\%, $p<0.0001$) SA-RL5가 우위를 보인 인스턴스는 180개 중 하나도 없었다.
 
 \begin{table}[H]\centering
 \caption{Table 5. Budget-fairness check (20 instances $\times$ 5 replications per condition). SA-RL5 denotes Paper-SA-RL5 on none and Extended SA-RL5 on medium/tight. Gain is the mean over instances of the relative objective difference of SA-RL5 from GILS-uniform on replication means, Eq.~(22); the objective is minimized, so a positive Gain means GILS-uniform found better solutions. Gain vs 1,000 it. runs both methods for 1,000 iterations; Gain vs same time gives SA-RL5 the run time GILS-uniform used. SA-RL5 wins counts instances where the time-matched SA-RL5 has the better replication mean. Two-sided Wilcoxon on per-instance replication means, $p<0.0001$ in every row.}
@@ -772,11 +772,11 @@ Extended SA-RL5)에 그대로 부여하고 시간이 소진될 때까지 반복�
 \toprule
 Size & n & \shortstack{GILS\\time (s)} & \shortstack{SA-RL5 iterations\\(same time)} & \shortstack{Gain vs\\1,000 it. (\%)} & \shortstack{Gain vs\\same time (\%)} & \shortstack{SA-RL5\\wins}\\
 \midrule
-S & 60 & 0.09 & 558 & +0.71 & +1.45 & 0\\
-M & 60 & 0.49 & 935 & +1.32 & +1.45 & 0\\
-L & 60 & 2.43 & 1,491 & +1.27 & +1.01 & 0\\
+S & 60 & 0.06 & 561 & +0.71 & +1.41 & 0\\
+M & 60 & 0.30 & 896 & +1.32 & +1.51 & 0\\
+L & 60 & 1.37 & 1,462 & +1.27 & +1.02 & 0\\
 \midrule
-All & 180 & 1.01 & 994 & +1.10 & +1.30 & 0\\
+All & 180 & 0.57 & 973 & +1.10 & +1.31 & 0\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -938,10 +938,10 @@ $\rho$가 커지면 총 작업완료시간이 $H$ 대비 1.113에서 1.524로 �
 % R1-3: 구어체를 학술체로
 최대 $+4.52$\%)이고 모든 조건에서 $p<0.0001$이며, 960번의 인스턴스 비교 가운데 956번(99.6\%)에서 GILS가 우수하였다.
 % R1-3: 구어체를 학술체로
-다만 격차는 두 요인이 강해질수록 감소한다($\rho$ 0$\rightarrow$0.50에서 $-0.296$, $\delta$ $\infty\rightarrow$0.35에서
-$-0.439$, 모두 $p<0.001$). 납기지연이 목적값의 대부분을 차지하면 분모가 커져 상대 격차가 작아지는 것이며,
-% R1-3: 구어체를 학술체로
-순위가 뒤집히는 조건은 없다. 48개 조건의 상세 결과는 부록 A에 제시한다.
+$\rho$가 커질수록 격차는 단조롭게 감소한다($\rho$ 0$\rightarrow$0.50에서 $-0.296$, $p<0.001$).
+
+% R2-11: δ 방향 격차의 비단조성과 원인(외부 점검)
+반면 $\delta$ 방향의 격차는 단조롭지 않다. SA-RL5 대비 격차는 $\delta=1.00$에서 $+3.17$\%로 가장 크고 VAA 대비 격차도 $+11.62$\%로 가장 크며, 납기가 더 짧아지면 다시 줄어 $\delta=0.35$에서는 $+0.80$\%이다(<Table~\ref{tab:tweff}>). 두 끝 수준만 비교하면 격차가 감소하지만($\delta$ $\infty\rightarrow$0.35에서 $-0.439$, $p<0.001$), 그 사이의 $\delta=1.00$에서 정점을 이룬다. 이 비단조성은 납기지연이 생기는 트럭의 비율로 설명할 수 있다. 납기를 고려하지 않는 VAA 해에서 지연되는 트럭은 $\delta=1.00$에서 평균 40.5\%이지만, $\delta=0.60$과 0.35에서는 거의 모든 트럭(99.8\%, 100\%)이다. 일부 트럭만 늦을 때는 늦은 트럭을 납기 여유가 있는 트럭보다 먼저 처리하도록 일정을 바꾸어 납기지연을 줄일 수 있다. GILS에는 최대 지연 트럭을 직접 옮기는 유도 연산자(g3, g4)가 있으나, 원 모델에 납기가 없는 SA-RL5에는 납기지연 트럭을 겨냥하는 연산자가 없다. 두 방법 모두 VAA 해에서 출발하며, $\delta=1.00$에서 GILS는 그 납기지연을 평균 13.2\% 줄인 반면 SA-RL5는 8.0\%를 줄였다. 모든 트럭이 늦으면 총 납기지연은 완료 시각의 합에서 납기의 합을 뺀 값이 되어, 완료 시각 자체를 앞당기지 않는 한 순서를 바꾸어도 거의 줄지 않는다. 실제로 $\delta=0.60$과 0.35에서 두 방법은 VAA 해의 납기지연을 2.0\% 이하로만 줄였다. 이때 SA-RL5와의 목적값 차이($H$ 대비 0.10, 0.11)는 $\delta=1.00$(0.09)과 비슷하지만 목적값이 각각 약 3배, 5배로 커져 상대 격차가 작아지며, 순위가 뒤집히는 조건은 없다. 48개 조건의 상세 결과는 부록 A에 제시한다.
 
 \begin{table}[H]\centering
 \caption{Table 10. Main effects of the arrival spread $\rho$ and the due-date slack $\delta$ (4 levels each, 3 sizes, 20 instances per cell). Each row averages over the other factor and all three sizes; makespan and tardiness are divided by the horizon estimate $H$. The last two columns give the gain of GILS-uniform over VAA and over SA-RL5, computed as in Eq.~(22).}
@@ -971,9 +971,10 @@ $\delta=0.35$ & 1.282 & 12.043 & +1.97 & +0.80\\
 균등 선택 GILS는 0.5초 안에 600초 CP-SAT 기준해와 같거나 더 좋은 해를 찾았다(<Table~\ref{tab:main}>의 M-medium
 $-$0.26\%, M-tight $-$0.12\%). 다만 이 조건의 인스턴스는 두 개뿐이고 기준해의 최적성이 증명되지 않았으므로
 % R1-3: 구어체를 학술체로
-절대적인 해 품질의 근거로 사용하기는 어렵다. 한편 납기지연이 목적값의 대부분을 차지하는 조건에서는 두 방법의
-% R1-3: 구어체를 학술체로
-상대 격차가 감소하는데, 이는 납기지연이 커지면 분모가 함께 커지기 때문이며 순위가 뒤집히지는 않는다.
+절대적인 해 품질의 근거로 사용하기는 어렵다.
+
+% R2-11: 제안 방법이 특히 효과적인 문제 특성(외부 점검)
+문제 특성별로는 일부 트럭에만 납기지연이 생기는 조건에서 제안 방법의 효과가 가장 크다. 요인실험의 $\delta=1.00$ 수준에서 SA-RL5 대비 격차는 $+3.17$\%로 다른 $\delta$ 수준($+0.80$--1.24\%)의 2.5배 이상이고, VAA 대비 격차도 $+11.62$\%로 가장 크다(<Table~\ref{tab:tweff}>). 이 조건에서는 늦은 트럭을 앞당기는 일정 조정으로 납기지연을 줄일 수 있어, 최대 지연 트럭을 직접 다루는 유도 연산자의 이점이 드러난다(5.5절). 즉 납기가 대체로 지켜지는 가운데 일부 트럭이 늦어지는 운영에서 제안 방법을 사용할 이유가 가장 크다. 반면 거의 모든 트럭이 늦는 조건에서는 어느 방법도 납기지연을 크게 줄이지 못하므로 상대 격차가 작아지며, 순위가 뒤집히지는 않는다.
 
 % R1-3: 구어체를 학술체로
 학습 기반 선택 정책이 균등 선택 대비 이득을 주지 못한 데에는 본 논문의 탐색 구조가 크게 작용한 것으로 보인다. 후보 하나의 평가에 수십--백수십 마이크로초($\mu$s)만 소요되므로 연산자를 적절히 선택하는 것보다 더 많은 이동을 시도하는 편이 유리하고, 모든 신규 최선해 뒤에
@@ -996,10 +997,11 @@ VAA-GILS에서 제외하였다(3장, <Table~\ref{tab:b2}>).
 정보가 없다. 도착 정보가 시간에 따라 공개되는 동적 도크 운영이나 이동 하나의 평가 비용이 큰 시뮬레이션 기반 모형에서는 판단이 달라질 수 있다. 따라서 본 결과를 학습 기반 선택 정책 전반으로 일반화하기는 어렵다. 다만 학습 기반 선택 정책을 평가할 때는 같은 엔진, 같은 반복 횟수 아래에서 균등 선택과 비교해야 하며, 그 통제가 없으면 하강 탐색과 재시작, 강한 연산자 집합의 이득이 정책의 성과로 잘못 귀속될 수 있다.
 
 \section{7. 결 론}
+% 2026-12-01: 실행 시간 순차 재측정(L 약 1.4초)과 A-2 지적(조건별 범위) 반영
 % R2-14: 결과마다 연구의 의의(학술, 실무, 방법론)를 서술하고 주요 가정이 실제 운영에 미치는 영향을 구체화
 본 연구는 부분 하역된 병행 트럭이 운송 트럭으로 전환된 뒤 다른 트럭에서 오는 이송 화물을 기다려야 하고, 이 대기가 트럭별 도착 시각 및 연성 납기와 결합하면서 지연이 공유 목적지를 따라 전파되는 구조를, 저자가 아는 한 처음으로 MILP와 CP-SAT 모형으로 정식화하였다. 이 모형은 서로 독립적으로 발전해 온 시간 제약 크로스도킹 연구와 부분 하역 병행 트럭 연구를 연결하며, 한 트럭의 지연이 여러 운송 트럭의 납기지연으로 이어지는 과정을 의사결정에 직접 반영할 수 있게 한다는 점에서 의의가 있다.
 
-CP-SAT 기준해가 있는 실험 조건에서 VAA-GILS의 목적값은 해당 기준해 대비 평균 0.11--0.23\% 높았고(소형 무제약 조건의 20개 인스턴스는 CP-SAT가 모두 최적성을 증명하였으며 최적해 대비 평균 격차는 0.23\%였다), CP-SAT가 600초 안에 실행 가능해를 찾지 못한 대형 조건에서도 약 2.5초 안에 VAA와 Extended SA-RL5보다 좋은 해를 제공하였다. 실행 시간을 동일하게 설정한 비교에서도 VAA-GILS는 SA-RL5보다 일관되게 우수하였다. 이는 도착 예약 정보가 주어지는 크로스도크에서, 정확해법으로 기준해를 구할 수 있는 규모에서는 그에 근접한 해를, 정확해법을 적용하기 어려운 규모에서는 수 초 안에 비교 방법보다 좋은 해를 제공할 수 있음을 뜻한다. 계산 시간이 짧으므로 도착 정보가 바뀔 때 계획을 다시 세우는 운영에도 활용될 수 있다. 또한 요인실험에서 도착 분산은 주로 총 작업완료시간을, 납기 여유는 주로 납기지연을 증가시켰다. 따라서 운영자는 도착 예약 간격과 납기 설정을 서로 다른 성과 지표에 작용하는 관리 수단으로 다룰 수 있으며, $\lambda$로 두 지표 사이의 선호를 조정할 수 있다.
+소형 조건과 중형 무제약 조건에서 VAA-GILS의 목적값은 CP-SAT 기준해 대비 평균 0.11--0.23\% 높았으며, 최적성이 증명된 소형 무제약 조건의 20개 인스턴스에서는 최적해 대비 평균 격차가 0.23\%였다. 반면 중형 시간 제약 조건에서는 CP-SAT 기준해보다 평균 0.12--0.26\% 낮은 목적값을 얻었다. CP-SAT가 600초 안에 실행 가능해를 찾지 못한 대형 조건에서도 약 1.4초 안에 VAA와 Extended SA-RL5보다 좋은 해를 제공하였다. 실행 시간을 동일하게 설정한 비교에서도 VAA-GILS는 SA-RL5보다 일관되게 우수하였다. 이는 도착 예약 정보가 주어지는 크로스도크에서, 정확해법으로 기준해를 구할 수 있는 규모에서는 그에 근접하거나 더 좋은 해를, 정확해법을 적용하기 어려운 규모에서는 수 초 안에 비교 방법보다 좋은 해를 제공할 수 있음을 뜻한다. 계산 시간이 짧으므로 도착 정보가 바뀔 때 계획을 다시 세우는 운영에도 활용될 수 있다. 또한 요인실험에서 도착 분산 폭의 증가는 주로 총 작업완료시간을 증가시키는 반면, 납기 여유의 감소는 주로 총 납기지연을 증가시키는 것으로 나타났다. 따라서 운영자는 도착 예약 간격과 납기 설정을 서로 다른 성과 지표에 작용하는 관리 수단으로 다룰 수 있으며, $\lambda$로 두 지표 사이의 선호를 조정할 수 있다.
 
 제거 실험은 성능이 섭동 재시작, 유도 연산자, 하강 탐색이라는 결정론적 구조에서 비롯되며, 학습 기반 연산자 선택과 확률적 수락 규칙은 이 환경에서 실용적 이득을 주지 않아 최종 알고리즘은 탐욕적 수락 규칙을 사용한다. 이는 병목을 직접 겨냥하는 문제 특화 연산자의 효과를 확인하는 동시에, 학습 기반 선택 정책의 효과는 같은 엔진과 같은 반복 횟수의 균등 선택과 비교하여 평가해야 한다는 방법론적 시사점을 준다.
 

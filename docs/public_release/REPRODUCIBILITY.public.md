@@ -26,10 +26,42 @@ It changes no file and exits with status 1 if a check fails. (The check of the a
 
 - OR-Tools 9.15.6755, 8 search workers, no fixed random seed. CP-SAT is a multi-threaded search, so two runs with the same limit can return different solutions.
 - Time limits: 300 s for S instances (20 per condition), 600 s for M and L instances (2 per condition). Reported CP-SAT times are wall-clock times including model building, so they can exceed the nominal limit slightly.
-- S without time constraints: `CPSAT-300` records in `k1_results.jsonl`. All 20 instances were solved to proven optimality.
-- S-medium and S-tight (40 runs) and M and L (12 runs): `experiments/cpsat_rerun.py`, one solver at a time, results in `cpsat_rerun.jsonl` (`CPSAT-300-rerun`, `CPSAT-600-rerun`). The original runs in `k1_results.jsonl` were started two at a time by `experiments/k1_run.py` (`workers=2`) on an 8-core machine, and some of them stopped early because the machine was suspended; they are kept for completeness but are not used as references.
+- All references come from `experiments/cpsat_rerun.py`, one solver at a time: S (60 runs, 300 s) and M and L (12 runs, 600 s), results in `cpsat_rerun.jsonl` (`CPSAT-300-rerun`, `CPSAT-600-rerun`). The original runs in `k1_results.jsonl` were started two at a time by `experiments/k1_run.py` (`workers=2`) on an 8-core machine, and 18 of them stopped early because the machine was suspended; they are kept for completeness but are not used as references. Proven optimal: all 20 S-none instances, S-medium 9 and 18 and S-tight 0, 3 and 6 in the reruns, and S-medium 13 in an original run (the rerun found the same value without the proof).
 - Each rerun records both perf_counter time (`runtime_sec`) and wall-clock time (`wall_sec`). A run whose wall-clock time exceeds its perf_counter time by more than 15 s was interrupted; such records stay in the file but are never used as references, and the job is repeated. Run the script under `caffeinate -i` (macOS) or an equivalent so that the machine does not sleep.
 - Logs: `outputs/logs/cpsat_rerun_*.log`.
+
+## Run times and the time-matched comparison
+
+The original metaheuristic runs (`k1_run.py search`) ran six jobs at once. The run times in Table 4 were re-measured one job at a time by `experiments/timing_rerun.py` (1,980 runs of VAA, SA-RL5 and VAA-GILS; every objective equals the original record), and Table 5 was rerun one job at a time by `experiments/budget_fairness_sequential.py` with these VAA-GILS times as budgets. Both files also hold a supplementary run of SA-RL5 scored with the same fast evaluator as VAA-GILS (`*-fast-*`, not reported in the article). Without time constraints it reproduces the reference SA-RL5 exactly (300/300 runs); with time constraints the two evaluators agree to about 1e-12, but the rounding differences change some acceptance ties, so 327 of 600 runs follow a different search path (mean difference −0.03%, no systematic direction; `outputs/sa_rl5_evaluator_check.txt`).
+
+## Superseded and supplementary records
+
+Nothing was deleted from the run records; records that the article no longer uses are kept for completeness.
+
+| Record | Status |
+|---|---|
+| `CPSAT-300`, `CPSAT-600` in `k1_results.jsonl` | original CP-SAT runs (two at a time); superseded by `cpsat_rerun.jsonl` |
+| `runtime_sec` of the metaheuristics in `k1_results.jsonl` | measured with six jobs at once; Table 4 uses `timing_sequential.jsonl` |
+| `budget_fairness.jsonl`, `logs/budget_fairness.log` | original time-matched comparison (six jobs at once); superseded by `budget_fairness_sequential.jsonl` |
+| `logs/k1_results.dqn300ep.jsonl` | runs of an earlier 300-episode DQN policy, moved out of `k1_results.jsonl` when the 500-episode policy replaced it (`logs/dqn500_filter.log`) |
+| `compound_ratio.jsonl`, `landscape.jsonl`, `landscape_fdc.json`, `baseline_results.csv`, `scaled_door_results.csv`, `novelty_toy_example.txt` | supplementary analyses, not reported in the article |
+
+## Log index (`outputs/logs/`)
+
+| Log | Content |
+|---|---|
+| `pipeline.log` | timeline of the main batch (start and end of each step) |
+| `step1_acceptance.log` | acceptance-rule tuning on the tuning pool |
+| `step2_train.log`, `dqn500_train.log` | DQN training (300 and 500 episodes) |
+| `step3_search.log`, `step3_budget.log`, `dqn500_search.log`, `dqn500_budget.log` | main runs of Table 4 and Table 9 (`k1_run.py search`, `budget`) |
+| `cpsat_s20.log` | original CP-SAT runs for S instances 5–19 (45 runs, `k1_run.py cpsat_s20`), superseded like the other original CP-SAT runs |
+| `step4_b1.log`, `step4_b2.log` | operator-set and engine-component ablations (Tables 6 and 7) |
+| `step5_lambda.log`, `step5_lambda_summary.log` | tardiness-weight sensitivity (Figure 6) |
+| `step7_pytest.log` | unit tests at the end of the main batch |
+| `tw_factorial.log`, `tw_factorial_phase2.log` | factorial experiment (Table 10, Table A1) |
+| `cpsat_rerun_S.log`, `cpsat_rerun_M.log`, `cpsat_rerun_L.log`, `cpsat_rerun_retry.log`, `cpsat_rerun_retry2.log` | full OR-Tools search log of every CP-SAT reference run; each run starts with `### START <run key>` |
+| `timing_rerun.log` | run-time re-measurement (`timing_rerun.py`) |
+| `budget_fairness_sequential.log` | time-matched comparison (Table 5) |
 
 ## Run-time outliers
 

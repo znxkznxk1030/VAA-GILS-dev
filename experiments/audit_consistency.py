@@ -37,10 +37,10 @@ TEX = ROOT / "paper" / "jkiie_submit_body.tex"
 FIG = ROOT / "paper" / "figures"
 
 SUMMARIES = ["k1_summary", "k1_stats", "b1_summary", "b2_summary", "b1_individual_summary",
-             "tw_factorial_summary", "table4_delta_bo"]
+             "tw_factorial_summary", "tw_delta_analysis", "table4_delta_bo"]
 TABLE_SOURCES = {  # tex label -> regenerated summaries that hold its numbers
     "tab:main": ["table4_delta_bo", "k1_summary"],
-    "tab:fair": ["budget_fairness"],
+    "tab:fair": ["budget_fairness_sequential_summary"],
     "tab:b1": ["b1_summary"],
     "tab:b2": ["b2_summary"],
     "tab:bind": ["b1_individual_summary"],
@@ -49,7 +49,8 @@ TABLE_SOURCES = {  # tex label -> regenerated summaries that hold its numbers
     "tab:tweff-full": ["tw_factorial_summary"],
 }
 OBJECTIVE_FILES = ["k1_results", "b1_guided_ablation", "b1_individual", "b2_component_ablation",
-                   "budget_fairness", "tw_factorial", "acceptance_tuning", "compound_ratio"]
+                   "budget_fairness", "tw_factorial", "acceptance_tuning", "compound_ratio",
+                   "timing_sequential", "budget_fairness_sequential"]
 TABLE4_METHODS = {"VAA": "VAA", "Paper-SA-RL5": "Paper-SA-RL5-1000",
                   "Extended-SA-RL5": "Extended-SA-RL5-1000", "GILS-uniform": "v2-GILS-uniform-1000"}
 
@@ -89,6 +90,11 @@ def check_summaries() -> dict[str, str]:
                "identical to committed file" if text[name] == committed else "differs from committed file")
     text["budget_fairness"] = run(["experiments/budget_fairness.py", "summary"])
     report("summary budget_fairness", bool(text["budget_fairness"].strip()), "regenerated (no committed txt)")
+    for script, committed in (("timing_rerun", "timing_sequential_summary"),
+                              ("budget_fairness_sequential", "budget_fairness_sequential_summary")):
+        text[committed] = run([f"experiments/{script}.py", "summary"])
+        same = text[committed] == (OUT / f"{committed}.txt").read_text()
+        report(f"summary {committed}", same, "identical to committed file" if same else "differs from committed file")
     backup = {p: p.read_bytes() for p in (OUT / "lambda_curve.json", OUT / "lambda_summary.txt")}
     try:
         run(["-m", "experiments.lambda_summary"])
@@ -132,10 +138,11 @@ def check_tables(text: dict[str, str]) -> None:
             missing.append(tok)
         report(f"table {label}", not missing,
                f"{len(numbers(body))} numbers, all found" if not missing else f"not found: {missing[:10]}")
-    # Table 4 time column from raw records
+    # Table 4 time column from the run times re-measured one job at a time (timing_rerun.py)
     times = collections.defaultdict(list)
-    for r in k1:
-        times[(r["size_class"], r["tw_tightness"] or "none", r["method"])].append(r["runtime_sec"])
+    for r in load("timing_sequential"):
+        if r["wall_sec"] - r["runtime_sec"] <= 2.0:
+            times[(r["size_class"], r["tw_tightness"] or "none", r["method"])].append(r["runtime_sec"])
     i = tex.index("\\label{tab:main}")
     body = re.sub(r"%.*", "", tex[tex.index("\\midrule", i):tex.index("\\end{tabular}", i)])
     cond, bad, n = None, [], 0
@@ -150,13 +157,19 @@ def check_tables(text: dict[str, str]) -> None:
         n += 1
         if abs(round(mean, 2) - float(c[5])) > 1e-9:
             bad.append((cond, c[1], c[5], round(mean, 3)))
-    report("table tab:main time column", not bad, f"{n} cells match raw runtimes" if not bad else f"mismatch {bad}")
+    report("table tab:main time column", not bad, f"{n} cells match the sequential run times" if not bad else f"mismatch {bad}")
+    # reproducibility: the sequential reruns of the Table 4 methods give the recorded objectives
+    old = {r["key"]: r for r in k1}
+    obj = lambda r: r["objective"] if r.get("objective") is not None else r["makespan"]
+    rerun = [r for r in load("timing_sequential") if "-fast-" not in r["method"]]
+    diff = [r["key"] for r in rerun if abs(obj(r) - obj(old[r["key"]])) > 1e-9]
+    report("reproducibility of Table 4 runs", not diff, f"{len(rerun)} sequential reruns, objectives identical to k1_results"
+           if not diff else f"{len(diff)} differ, e.g. {diff[:3]}")
 
 
 # ------------------------------------------------------------------------------------ 3. figures
 def check_figures(text: dict[str, str]) -> None:
-    svgs = sorted(FIG.glob("fig[1-5]_*.svg"))
-    backup = {p: p.read_bytes() for p in svgs}
+    backup = {p: p.read_bytes() for p in FIG.glob("*.svg")}
     try:
         run(["experiments/make_figures.py"])
         for name, fig in (("fig2_operator_pool.svg", "Figure 5"), ("fig4_lambda_tradeoff.svg", "Figure 6")):
@@ -166,6 +179,9 @@ def check_figures(text: dict[str, str]) -> None:
     finally:
         for p, b in backup.items():
             p.write_bytes(b)
+        for p in FIG.glob("*.svg"):              # figures that did not exist before (e.g. in the public release)
+            if p not in backup:
+                p.unlink()
     src = (ROOT / "experiments" / "make_figures.py").read_text()
     bars = {k: [float(x) for x in re.search(rf'"{k}":\s*\[([^\]]*)\]', src).group(1).split(",")]
             for k in ("generic", "critical", "full")}
@@ -219,8 +235,9 @@ def check_budget() -> None:
         if r["method"] == "v2-GILS-uniform-1000":
             gils[(r["size_class"], r["tw_tightness"], r["index"])].append(r["objective"])
     inst = collections.defaultdict(list)
-    for r in load("budget_fairness"):
-        inst[(r["size_class"], r["tw_tightness"], r["index"])].append(r)
+    for r in load("budget_fairness_sequential"):
+        if "-fast-" not in r["method"] and r["wall_sec"] - r["runtime_sec"] <= 2.0:
+            inst[(r["size_class"], r["tw_tightness"], r["index"])].append(r)
     objective = lambda r: r["objective"] if r.get("objective") is not None else r["makespan"]
     over = sum(r["runtime_sec"] > 1.5 * r["budget_sec"] + 0.05 for rs in inst.values() for r in rs)
     report("budget runs within budget", over == 0, f"{over} SA-RL5 runs exceed 1.5x their time budget")
@@ -240,7 +257,7 @@ def check_budget() -> None:
 
 # -------------------------------------------------------------------------------------- 7. cpsat
 SUSPEND_TOLERANCE = 15.0   # wall-clock minus perf_counter seconds; same rule as experiments/cpsat_rerun.py
-QUOTED_CPSAT_TIMES = {("S", "none"): 40, ("S", "medium"): 245, ("S", "tight"): 250,   # Section 5.1, seconds
+QUOTED_CPSAT_TIMES = {("S", "none"): 20, ("S", "medium"): 293, ("S", "tight"): 288,   # Section 5.1, seconds
                       ("M", "none"): 603, ("M", "medium"): 603, ("M", "tight"): 604}
 
 
