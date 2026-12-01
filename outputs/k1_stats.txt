@@ -7,6 +7,18 @@ v2-GILS-1000 vs v2-GILS-uniform-1000  179     -0.040    0.0000   significant
 v2-GILS-1000 vs v2-GILS-dqn-1000      179     +0.053    0.0000   significant
 v2-GILS-uniform-1000 vs v2-GILS-dqn-1000      179     +0.093    0.0000   significant
 
+=== Per-condition mean diff% of v2-GILS-uniform-1000 (instance level; article Section 6) ===
+cell        vs SA-RL5   vs VAA
+S-none          +0.84    +6.36
+S-medium        +0.80    +3.72
+S-tight         +0.50    +2.80
+M-none          +1.70    +3.43
+M-medium        +1.40    +2.32
+M-tight         +0.86    +1.13
+L-none          +1.79    +2.02
+L-medium        +1.35    +1.46
+L-tight         +0.68    +0.72
+
 === Budget sensitivity: mean gap% to per-instance best-known ===
 selector          50       200      1000      3000
 uniform         0.54      0.41      0.17      0.12

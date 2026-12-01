@@ -52,7 +52,7 @@ OBJECTIVE_FILES = ["k1_results", "b1_guided_ablation", "b1_individual", "b2_comp
                    "budget_fairness", "tw_factorial", "acceptance_tuning", "compound_ratio",
                    "timing_sequential", "budget_fairness_sequential"]
 TABLE4_METHODS = {"VAA": "VAA", "Paper-SA-RL5": "Paper-SA-RL5-1000",
-                  "Extended-SA-RL5": "Extended-SA-RL5-1000", "GILS-uniform": "v2-GILS-uniform-1000"}
+                  "Extended SA-RL5": "Extended-SA-RL5-1000", "GILS-uniform": "v2-GILS-uniform-1000"}
 
 failures: list[str] = []
 

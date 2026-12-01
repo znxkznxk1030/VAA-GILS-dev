@@ -168,6 +168,16 @@ def main() -> None:
         )
 
     print()
+    print("=== Per-condition mean diff% of v2-GILS-uniform-1000 (instance level; article Section 6) ===")
+    print(f"{'cell':<10}{'vs SA-RL5':>11}{'vs VAA':>9}")
+    for size in ("S", "M", "L"):
+        for tw in (None, "medium", "tight"):
+            sub = {k: v for k, v in by_run.items() if k[1] == size}
+            sa = "Paper-SA-RL5-1000" if tw is None else "Extended-SA-RL5-1000"
+            d_sa = instance_mean_diffs(sub, "v2-GILS-uniform-1000", sa, tw_filter=(tw,))
+            d_vaa = instance_mean_diffs(sub, "v2-GILS-uniform-1000", "VAA", tw_filter=(tw,))
+            print(f"{size + '-' + (tw or 'none'):<10}{statistics.mean(d_sa):>+11.2f}{statistics.mean(d_vaa):>+9.2f}")
+    print()
     print("=== Budget sensitivity: mean gap% to per-instance best-known ===")
     best_known: dict[tuple, float] = {}
     for (method, size, tw, index, rep), value in by_run.items():
