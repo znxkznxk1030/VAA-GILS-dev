@@ -91,7 +91,7 @@ Bagheri, 2016; Bodnar 등, 2017; Rijal 등, 2019; Theophilus 등, 2021; Li 등, 
 % R1-3: 구어체를 학술체로
 Nowak과 Puladi(2025)는 모든 트럭이 시각 0에 가용하다고 가정하고 총 작업완료시간만 최소화한다. 이처럼 시간 제약을 다룬 계열과 부분 하역 병행 트럭 계열은 서로 독립적으로 발전해 왔다. 본 연구는 지정 목적지의 화물을 유지한 채 부분 하역한 병행 트럭이 그 목적지의
 운송 트럭으로 전환되고, 다른 트럭에서 오는 이송 화물을 모두 받은 뒤에야 출발할 수 있는 구조에 트럭별 도착 시각과
-연성 납기를 결합한 모형을 저자가 아는 한 처음 제시한다. 이 모형은 독립적인 스케줄 평가기와 일치하는
+연성 납기를 결합한 모형을 제시한다. 이 모형은 독립적인 스케줄 평가기와 일치하는
 % R1-2: 용어 첫 등장 병기와 통일
 big-$M$ 혼합정수선형계획법(mixed-integer linear programming, MILP) 및 Google OR-Tools를 기반으로 본 문제에 맞게 재구성한 제약 프로그래밍 모형(constraint programming-satisfiability, CP-SAT)으로 정식화한다. 이 결합에서는 한 트럭의 늦은 도착이 공유 목적지를 통해 다른 운송
 % R1-3: 구어체를 학술체로
@@ -112,11 +112,6 @@ big-$M$ 혼합정수선형계획법(mixed-integer linear programming, MILP) 및 
 % R1-2: 용어 첫 등장 병기와 통일
 연산자 선택을 같은 엔진, 같은 반복 횟수의 균등 선택(uniform selection)과 비교하는 통제된 제거 실험(ablation)으로, 강한 지역탐색(local search)이 적용된 본 해법에서는 학습 기반 선택 정책(learned selection policy)의
 추가적인 이득이 제한적임을 보조적으로 확인한다.
-
-본 논문의 구성은 다음과 같다. 제 2장에서 문제를 정의하며 혼합정수계획 모형과
-CP-SAT 모형을 제시한다. 제 3장에서 제안 알고리즘인 VAA-GILS를 서술하고, 제 4장과
-제 5장에서 실험 설계와 결과를 제시한다. 제 6장에서 결과를 논의하고 제 7장에서
-결론을 맺는다.
 
 \subsection{1.2 관련 연구}
 크로스도킹 도크 스케줄링은 Boysen과 Fliedner(2010)의 분류와 Van Belle 등(2012)의
@@ -178,6 +173,12 @@ This study & Compound + outbound & Yes & Release times + soft due dates & Makesp
 \end{table}
 
 
+
+% 외부 점검: 구성 안내를 1장 끝으로 옮김
+본 논문의 나머지 구성은 다음과 같다. 제 2장에서 문제를 정의하며 혼합정수선형계획 모형과
+CP-SAT 모형을 제시한다. 제 3장에서 제안 알고리즘인 VAA-GILS를 서술하고, 제 4장과
+제 5장에서 실험 설계와 결과를 제시한다. 제 6장에서 결과를 논의하고 제 7장에서
+결론을 맺는다.
 
 \section{2. 문제 정의}
 
@@ -318,7 +319,7 @@ $S_f+DE_f+L_d+DL_f$이다. 즉 $S_f$는 적재 시작이 아니라 도어 작업
 도어 간 거리로만 정한다. 실험에서는 도어 간 유클리드 거리를 10으로 나누어 $t_{mn}$을 생성한다(4.1절).
 
 % R1-2: 용어 첫 등장 병기와 통일
-\subsection{2.3 혼합정수계획 정식화}
+\subsection{2.3 혼합정수선형계획 정식화}
 % R2-6: 제약식 묶음마다 운영 조건 설명; R2-7: 모든 식에 인덱스 범위, 변수 영역, 보조 변수 정의, I_d 도입, 식 (12) 상한을 f≠g로 정정
 2.1절의 결정변수를 사용하여 문제를 혼합정수선형계획 모형으로 정식화한다. 배정 보조 변수는 다음과 같이 정의한다.
 \[X_{im}=\textstyle\sum_{d\in D}x_{idm}\quad\forall i\in I,\,m\in M\]
@@ -385,7 +386,7 @@ Sajadieh(2020)가 제안한 SA-RL5를 가리키며, VAA 구성 휴리스틱과
 % R1-10, R2-9: 알고리즘 흐름도 추가
 \begin{figure}[H]\centering
 \includegraphics[width=0.98\columnwidth]{fig_algorithm_flow.pdf}
-\caption{Figure 4. Flow of VAA-GILS (cf. Algorithm 1). $s$ is the current solution, $s^{*}$ the best solution, and $c$ the number of iterations since $s^{*}$ was last updated. For g3, an outbound target truck is relocated to a feasible door and position, and a compound target truck swaps doors with another compound truck or moves to an unoccupied door.}\label{fig:flow}
+\caption{Figure 4. Flow of VAA-GILS (cf. Algorithm 1). $s$ is the current solution, $s^{*}$ the best solution, and $c$ the number of iterations since $s^{*}$ was last updated. For g3, an outbound target truck is relocated to any door and position, and a compound target truck swaps doors with another compound truck or moves to an unoccupied door.}\label{fig:flow}
 \end{figure}
 
 \subsection{3.2 초기해 구성}
@@ -515,7 +516,7 @@ $s^*$를 갱신한다. 수락 규칙은 후보가 현재 해를 엄격히 개선
 % R1-3: 구어체를 학술체로
 병목 도어(critical door)는 배정된 트럭의 작업이 가장 늦게 완료되는 도어로, 도어 $m$의 마지막 작업 완료 시각을
 $FT_m$이라 할 때 $m^*\in\arg\max_{m\in M}FT_m$이다. 병목 트럭(critical truck)은 완료 시각이 가장 늦은 트럭
-$q^*\in\arg\max_{q\in I\cup F}C_q$이고, 최대 지연 트럭은 납기지연이 가장 큰 트럭 $q^T\in\arg\max_{q\in I\cup F}T_q$(단 $T_{q^T}>0$)이다.
+$q^*\in\arg\max_{q\in I\cup F}C_q$이고, 최대 지연 트럭은 납기지연이 가장 큰 트럭 $q^T\in\arg\max_{q\in I\cup F}T_q$(단 그 납기지연이 0보다 클 때)이다.
 % R1-3: 구어체를 학술체로
 유도 연산자는 (g1) 병목 도어 $m^*$의 마지막 출고트럭을 모든 도어와 위치에 재배치하여 평가한 뒤 최선을 선택하고,
 % R1-3: 구어체를 학술체로
@@ -1006,7 +1007,7 @@ VAA-GILS에서 제외하였다(3장, <Table~\ref{tab:b2}>).
 \section{7. 결 론}
 % 2026-12-01: 실행 시간 순차 재측정(L 약 1.4초)과 A-2 지적(조건별 범위) 반영
 % R2-14: 결과마다 연구의 의의(학술, 실무, 방법론)를 서술하고 주요 가정이 실제 운영에 미치는 영향을 구체화
-본 연구는 부분 하역된 병행 트럭이 운송 트럭으로 전환된 뒤 다른 트럭에서 오는 이송 화물을 기다려야 하고, 이 대기가 트럭별 도착 시각 및 연성 납기와 결합하면서 지연이 공유 목적지를 따라 전파되는 구조를, 저자가 아는 한 처음으로 MILP와 CP-SAT 모형으로 정식화하였다. 이 모형은 서로 독립적으로 발전해 온 시간 제약 크로스도킹 연구와 부분 하역 병행 트럭 연구를 연결하며, 한 트럭의 지연이 여러 운송 트럭의 납기지연으로 이어지는 과정을 의사결정에 직접 반영할 수 있게 한다는 점에서 의의가 있다.
+본 연구는 부분 하역된 병행 트럭이 운송 트럭으로 전환된 뒤 다른 트럭에서 오는 이송 화물을 기다려야 하고, 이 대기가 트럭별 도착 시각 및 연성 납기와 결합하면서 지연이 공유 목적지를 따라 전파되는 구조를 MILP와 CP-SAT 모형으로 정식화하였다. 이 모형은 서로 독립적으로 발전해 온 시간 제약 크로스도킹 연구와 부분 하역 병행 트럭 연구를 연결하며, 한 트럭의 지연이 여러 운송 트럭의 납기지연으로 이어지는 과정을 의사결정에 직접 반영할 수 있게 한다는 점에서 의의가 있다.
 
 소형 조건과 중형 무제약 조건에서 VAA-GILS의 목적값은 CP-SAT 기준해 대비 평균 0.11--0.23\% 높았으며, 최적성이 증명된 소형 무제약 조건의 20개 인스턴스에서는 최적해 대비 평균 격차가 0.23\%였다. 반면 중형 시간 제약 조건에서는 CP-SAT 기준해보다 평균 0.12--0.26\% 낮은 목적값을 얻었다. CP-SAT가 600초 안에 실행 가능해를 찾지 못한 대형 조건에서도 약 1.4초 안에 VAA와 SA-RL5보다 좋은 해를 제공하였다. 실행 시간을 동일하게 설정한 비교에서도 VAA-GILS는 SA-RL5보다 일관되게 우수하였다. 이는 도착 예약 정보가 주어지는 크로스도크에서, 정확해법으로 기준해를 구할 수 있는 규모에서는 그에 근접하거나 더 좋은 해를, 정확해법을 적용하기 어려운 규모에서는 수 초 안에 비교 방법보다 좋은 해를 제공할 수 있음을 뜻한다. 계산 시간이 짧으므로 도착 정보가 바뀔 때 계획을 다시 세우는 운영에도 활용될 수 있다. 또한 요인실험에서 도착 분산 폭의 증가는 주로 총 작업완료시간을 증가시키는 반면, 납기 여유의 감소는 주로 총 납기지연을 증가시키는 것으로 나타났다. 따라서 운영자는 도착 예약 간격과 납기 설정을 서로 다른 성과 지표에 작용하는 관리 수단으로 다룰 수 있으며, $\lambda$로 두 지표 사이의 선호를 조정할 수 있다.
 
@@ -1087,31 +1088,31 @@ L & 0.50 & 0.35 & 7,464.0 & 109,229.6 & 116,693.6 & 93.6 & +0.53 & +0.53\\
 \section*{참고문헌}
 \begin{description}\small
 \item Abtahi, Z.(2025), Scheduling Compound Trucks with Various Arrival Times in a Multi-Door Cross-Docking System, \emph{Supply Chain and Operations Decision Making}, 2(1), 21-30.
-\item Assadi, M. T. and Bagheri, M.(2016), Differential Evolution and Population-Based Simulated Annealing for Truck Scheduling Problem in Multiple Door Cross-Docking Systems, \emph{Computers \& Industrial Engineering}, 96, 149-161.
+\item Assadi, M. T. and Bagheri, M.(2016), Differential Evolution and Population-Based Simulated Annealing for Truck Scheduling Problem in Multiple Door Cross-Docking Systems, \emph{Computers \textup{\&} Industrial Engineering}, 96, 149-161.
 \item Bodnar, P., de Koster, R., and Azadeh, K.(2017), Scheduling Trucks in a Cross-Dock with Mixed Service Mode Dock Doors, \emph{Transportation Science}, 51(1), 112-131.
 \item Boysen, N. and Fliedner, M.(2010), Cross Dock Scheduling: Classification, Literature Review and Research Agenda, \emph{Omega}, 38(6), 413-422.
 \item Joo, C. M. and Kim, B. S.(2013), Scheduling Compound Trucks in Multi-Door Cross-Docking Terminals, \emph{International Journal of Advanced Manufacturing Technology}, 64, 977-988.
 \item Karimi-Mamaghan, M., Mohammadi, M., Pasdeloup, B., and Meyer, P.(2023), Learning to Select Operators in Meta-Heuristics: An Integration of Q-Learning into the Iterated Greedy Algorithm for the Permutation Flowshop Scheduling Problem, \emph{European Journal of Operational Research}, 304(3), 1296-1330.
 \item Kirkpatrick, S., Gelatt, C. D., and Vecchi, M. P.(1983), Optimization by Simulated Annealing, \emph{Science}, 220(4598), 671-680.
-\item Konur, D. and Golias, M. M.(2013a), Analysis of Different Approaches to Cross-Dock Truck Scheduling with Truck Arrival Time Uncertainty, \emph{Computers \& Industrial Engineering}, 65(4), 663-672.
+\item Konur, D. and Golias, M. M.(2013a), Analysis of Different Approaches to Cross-Dock Truck Scheduling with Truck Arrival Time Uncertainty, \emph{Computers \textup{\&} Industrial Engineering}, 65(4), 663-672.
 \item Konur, D. and Golias, M. M.(2013b), Cost-Stable Truck Scheduling at a Cross-Dock Facility with Unknown Truck Arrivals: A Meta-Heuristic Approach, \emph{Transportation Research Part E}, 49(1), 71-91.
 \item Korukoğlu, S. and Ballı, S.(2011), An Improved Vogel's Approximation Method for the Transportation Problem, \emph{Mathematical and Computational Applications}, 16(2), 370-381.
-\item Ladier, A.-L. and Alpan, G.(2016), Robust Cross-Dock Scheduling with Time Windows, \emph{Computers \& Industrial Engineering}, 99, 16-28.
-\item Larbi, R., Alpan, G., Baptiste, P., and Penz, B.(2011), Scheduling Cross Docking Operations under Full, Partial and No Information on Inbound Arrivals, \emph{Computers \& Operations Research}, 38(6), 889-900.
+\item Ladier, A.-L. and Alpan, G.(2016), Robust Cross-Dock Scheduling with Time Windows, \emph{Computers \textup{\&} Industrial Engineering}, 99, 16-28.
+\item Larbi, R., Alpan, G., Baptiste, P., and Penz, B.(2011), Scheduling Cross Docking Operations under Full, Partial and No Information on Inbound Arrivals, \emph{Computers \textup{\&} Operations Research}, 38(6), 889-900.
 \item Li, M., Hao, J.-K., and Wu, Q.(2024), A Flow Based Formulation and a Reinforcement Learning Based Strategic Oscillation for Cross-Dock Door Assignment, \emph{European Journal of Operational Research}, 312(2), 473-492.
 \item Li, Y., Mohammadi, M., Zhang, X., Lan, Y., and van Jaarsveld, W.(2026), Integrated Trucks Assignment and Scheduling Problem with Mixed Service Mode Docks, \emph{European Journal of Operational Research}, 333(1), 117-137.
 \item Lourenço, H. R., Martin, O. C., and Stützle, T.(2019), Iterated Local Search: Framework and Applications, In Gendreau, M. and Potvin, J.-Y.(Eds.), \emph{Handbook of Metaheuristics}, Springer, Cham, 129-168.
 \item Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness, J., Bellemare, M. G., Graves, A., Riedmiller, M., Fidjeland, A. K., Ostrovski, G., Petersen, S., Beattie, C., Sadik, A., Antonoglou, I., King, H., Kumaran, D., Wierstra, D., Legg, S., and Hassabis, D.(2015), Human-Level Control through Deep Reinforcement Learning, \emph{Nature}, 518, 529-533.
-\item Molavi, D., Shahmardan, A., and Sajadieh, M. S.(2018), Truck Scheduling in a Cross Docking Systems with Fixed Due Dates and Shipment Sorting, \emph{Computers \& Industrial Engineering}, 117, 29-40.
-\item Nowak, M. and Puladi, S.(2025), Value of Operational Flexibility in Cross-Docking, \emph{Computers \& Industrial Engineering}, 209, 111423.
+\item Molavi, D., Shahmardan, A., and Sajadieh, M. S.(2018), Truck Scheduling in a Cross Docking Systems with Fixed Due Dates and Shipment Sorting, \emph{Computers \textup{\&} Industrial Engineering}, 117, 29-40.
+\item Nowak, M. and Puladi, S.(2025), Value of Operational Flexibility in Cross-Docking, \emph{Computers \textup{\&} Industrial Engineering}, 209, 111423.
 \item Ozden, G. and Saricicek, I.(2019), Scheduling Trucks in a Multi-Door Cross-Docking System with Time Windows, \emph{Bulletin of the Polish Academy of Sciences: Technical Sciences}, 67(2), 349-362.
 \item Pan, F., Fan, T., Qi, X., Chen, J., and Zhang, C.(2021), Truck Scheduling for Cross-Docking of Fresh Produce with Repeated Loading, \emph{Mathematical Problems in Engineering}, 2021, 5592122.
 \item Rijal, A., Bijvank, M., and de Koster, R.(2019), Integrated Scheduling and Assignment of Trucks at Unit-Load Cross-Dock Terminals with Mixed Service Mode Dock Doors, \emph{European Journal of Operational Research}, 278(3), 752-771.
 \item Ropke, S. and Pisinger, D.(2006), An Adaptive Large Neighborhood Search Heuristic for the Pickup and Delivery Problem with Time Windows, \emph{Transportation Science}, 40(4), 455-472.
-\item Shahmardan, A. and Sajadieh, M. S.(2020), Truck Scheduling in a Multi-Door Cross-Docking Center with Partial Unloading: Reinforcement Learning-Based Simulated Annealing Approaches, \emph{Computers \& Industrial Engineering}, 139, 106134.
-\item Theophilus, O., Dulebenets, M. A., Pasha, J., Lau, Y.-y., Fathollahi-Fard, A. M., and Mazaheri, A.(2021), Truck Scheduling Optimization at a Cold-Chain Cross-Docking Terminal with Product Perishability Considerations, \emph{Computers \& Industrial Engineering}, 156, 107240.
+\item Shahmardan, A. and Sajadieh, M. S.(2020), Truck Scheduling in a Multi-Door Cross-Docking Center with Partial Unloading: Reinforcement Learning-Based Simulated Annealing Approaches, \emph{Computers \textup{\&} Industrial Engineering}, 139, 106134.
+\item Theophilus, O., Dulebenets, M. A., Pasha, J., Lau, Y.-y., Fathollahi-Fard, A. M., and Mazaheri, A.(2021), Truck Scheduling Optimization at a Cold-Chain Cross-Docking Terminal with Product Perishability Considerations, \emph{Computers \textup{\&} Industrial Engineering}, 156, 107240.
 \item Van Belle, J., Valckenaers, P., and Cattrysse, D.(2012), Cross-Docking: State of the Art, \emph{Omega}, 40(6), 827-846.
-\item Van Belle, J., Valckenaers, P., Vanden Berghe, G., and Cattrysse, D.(2013), A Tabu Search Approach to the Truck Scheduling Problem with Multiple Docks and Time Windows, \emph{Computers \& Industrial Engineering}, 66(4), 818-826.
+\item Van Belle, J., Valckenaers, P., Vanden Berghe, G., and Cattrysse, D.(2013), A Tabu Search Approach to the Truck Scheduling Problem with Multiple Docks and Time Windows, \emph{Computers \textup{\&} Industrial Engineering}, 66(4), 818-826.
 \item Watkins, C. J. C. H. and Dayan, P.(1992), Q-Learning, \emph{Machine Learning}, 8, 279-292.
 \item Xi, X., Liu, C., Wang, Y., and Lee, L. H.(2020), Two-Stage Conflict Robust Optimization Models for Cross-Dock Truck Scheduling Problem under Uncertainty, \emph{Transportation Research Part E}, 144, 102123.
 \end{description}
