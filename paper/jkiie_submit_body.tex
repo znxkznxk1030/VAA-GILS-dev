@@ -200,61 +200,61 @@ This study & Compound + outbound & Yes & Release times + soft due dates & Makesp
 \begin{table}[H]\centering
 \fbox{\begin{minipage}{0.94\columnwidth}
 \setstretch{1.0}\small
-\noindent\textbf{Sets}\\[1mm]
+\noindent\textbf{집합 (Sets)}\\[1mm]
 \begin{tabular}{@{}p{0.17\linewidth}p{0.79\linewidth}@{}}
-$I$ & Set of compound trucks, $i,j\in I$ \\
-$F$ & Set of outbound trucks, $f,g\in F$ \\
-$D$ & Set of destinations, $d\in D$; exactly one carrier is assigned to each destination, so $|D|=|I|+|F|$ \\
-$K$ & Set of product types, $k\in K$ \\
-$M$ & Set of doors, $m,n\in M$; $|I|\le|M|$ \\
-$I\cup F$ & Set of all trucks, $q\in I\cup F$ \\
+$I$ & 병행 트럭(compound truck)의 집합, $i,j\in I$ \\
+$F$ & 출고트럭(outbound truck)의 집합, $f,g\in F$ \\
+$D$ & 목적지의 집합, $d\in D$; 각 목적지에는 운송 트럭이 정확히 한 대 배정되므로 $|D|=|I|+|F|$ \\
+$K$ & 상품 종류의 집합, $k\in K$ \\
+$M$ & 도어의 집합, $m,n\in M$; $|I|\le|M|$ \\
+$I\cup F$ & 전체 트럭의 집합, $q\in I\cup F$ \\
 % R2-7: 식 (7), (10)의 범위를 위한 집합
-$I_d$ & Set of compound trucks arriving with freight for destination $d$, $I_d=\{i\in I:\sum_{k\in K}f_{idk}>0\}$ \\
+$I_d$ & 목적지 $d$행 화물을 적재하고 도착한 병행 트럭의 집합, $I_d=\{i\in I:\sum_{k\in K}f_{idk}>0\}$ \\
 \end{tabular}
 
 \medskip
-\noindent\textbf{Parameters}\\[1mm]
+\noindent\textbf{파라미터 (Parameters)}\\[1mm]
 \begin{tabular}{@{}p{0.17\linewidth}p{0.79\linewidth}@{}}
-$f_{idk}$ & Quantity of product $k$ for destination $d$ carried by compound truck $i$ \\
-$t_k$ & Unit handling time of product $k$ \\
-$t_{mn}$ & Batch transfer time between doors $m$ and $n$ \\
-$DE_q$, $DL_q$ & Enter and leave changeover times of truck $q$ at a door \\
-$h_{id}$ & Handling time of the freight of compound truck $i$ for destination $d$, $h_{id}=\sum_{k\in K}f_{idk}t_k$ \\
-$H_i$ & Total handling time of the freight of compound truck $i$, $H_i=\sum_{d\in D}h_{id}$ \\
-$L_d$ & Loading time of all freight for destination $d$, $L_d=\sum_{i\in I}h_{id}$ \\
+$f_{idk}$ & 병행 트럭 $i$가 싣고 온 목적지 $d$행 상품 $k$의 화물량 \\
+$t_k$ & 상품 $k$의 단위 처리시간 \\
+$t_{mn}$ & 도어 $m$과 $n$ 사이의 배치 이송시간 \\
+$DE_q$, $DL_q$ & 트럭 $q$의 도어 진입 전환시간과 출차 전환시간 \\
+$h_{id}$ & 병행 트럭 $i$의 목적지 $d$행 화물 처리시간, $h_{id}=\sum_{k\in K}f_{idk}t_k$ \\
+$H_i$ & 병행 트럭 $i$의 전체 화물 처리시간, $H_i=\sum_{d\in D}h_{id}$ \\
+$L_d$ & 목적지 $d$행 전체 화물의 적재시간, $L_d=\sum_{i\in I}h_{id}$ \\
 % R1-3: 구어체를 학술체로
-$L_{id}$ & Loading time of the freight transferred from the other compound trucks when compound truck $i$ keeps destination $d$, $L_{id}=\sum_{j\in I\setminus\{i\}}h_{jd}$ \\
-$c_{id}$ & Processing cost when compound truck $i$ keeps destination $d$, $c_{id}=(H_i-h_{id})+L_{id}$ (initial solution, Section 3) \\
-$R_i$, $R_d$ & Regret of compound truck $i$ and of destination $d$: difference between the second smallest and the smallest $c_{id}$ over the remaining candidates (Section 3) \\
-$r_q$ & Release time of truck $q$, the earliest time its door operation can start, $r_q\ge0$ \\
-$\bar d_q$ & Soft due date of truck $q$; it may be violated at a tardiness penalty \\
-$\lambda$ & Penalty per unit time of tardiness, $\lambda\ge0$ \\
+$L_{id}$ & 병행 트럭 $i$가 목적지 $d$를 유지할 때 다른 병행 트럭에서 이송되어 적재될 화물의 적재시간, $L_{id}=\sum_{j\in I\setminus\{i\}}h_{jd}$ \\
+$c_{id}$ & 병행 트럭 $i$가 목적지 $d$를 유지할 때의 처리 비용, $c_{id}=(H_i-h_{id})+L_{id}$ (초기해 구성, 3장) \\
+$R_i$, $R_d$ & 병행 트럭 $i$와 목적지 $d$의 후회도(regret), 남은 후보에 대한 $c_{id}$의 두 번째 최솟값과 최솟값의 차이 (3장) \\
+$r_q$ & 트럭 $q$의 도착 시각(release time), 즉 도어 작업을 시작할 수 있는 가장 이른 시각, $r_q\ge0$ \\
+$\bar d_q$ & 트럭 $q$의 연성 납기(soft due date), 위반은 허용되나 납기지연으로 벌점을 받음 \\
+$\lambda$ & 납기지연 한 단위 시간에 부과하는 벌점 계수, $\lambda\ge0$ \\
 % R1-2, R1-3: 용어 통일과 학술체 교정
-$B$ & Valid upper bound on the planning horizon, used in the big-$M$ constraints \\
+$B$ & big-$M$ 제약에 사용하는 유효한 계획 기간(horizon)의 상한 \\
 \end{tabular}
 
 \medskip
-\noindent\textbf{Decision Variables}\\[1mm]
+\noindent\textbf{결정변수 (Decision Variables)}\\[1mm]
 \begin{tabular}{@{}p{0.17\linewidth}p{0.79\linewidth}@{}}
-$x_{idm}$ & 1 if compound truck $i$ keeps destination $d$ and is assigned to door $m$, 0 otherwise \\
-$z_{fdm}$ & 1 if outbound truck $f$ is assigned to destination $d$ and door $m$, 0 otherwise \\
-$b_{fgm}$ & 1 if outbound truck $f$ is processed before $g$ at door $m$, 0 otherwise \\
-$X_{im}$, $Z_{fm}$, $Z_{fd}$ & Auxiliary assignment variables, $X_{im}=\sum_d x_{idm}$, $Z_{fm}=\sum_d z_{fdm}$, $Z_{fd}=\sum_m z_{fdm}$ \\
-$U_i$ & Unloading completion time of compound truck $i$ \\
-$C_i$ & Completion time of the door operation of compound truck $i$ \\
-$S_f$ & Start time of the door operation of outbound truck $f$ (loading starts at $S_f+DE_f$) \\
+$x_{idm}$ & 병행 트럭 $i$가 목적지 $d$를 유지하고 도어 $m$에 배정되면 1, 아니면 0 \\
+$z_{fdm}$ & 출고트럭 $f$가 목적지 $d$와 도어 $m$에 배정되면 1, 아니면 0 \\
+$b_{fgm}$ & 도어 $m$에서 출고트럭 $f$가 $g$보다 먼저 작업하면 1, 아니면 0 \\
+$X_{im}$, $Z_{fm}$, $Z_{fd}$ & 배정 보조 변수, $X_{im}=\sum_d x_{idm}$, $Z_{fm}=\sum_d z_{fdm}$, $Z_{fd}=\sum_m z_{fdm}$ \\
+$U_i$ & 병행 트럭 $i$의 하역 완료 시각 \\
+$C_i$ & 병행 트럭 $i$의 도어 작업 완료 시각 \\
+$S_f$ & 출고트럭 $f$의 도어 작업 시작 시각(적재 시작은 $S_f+DE_f$) \\
 % R1-9: S_f 계산에 쓰는 보조 시각
 % R1-3: 구어체를 학술체로
-$C_f$ & Completion time of outbound truck $f$ \\
-$C_{\max}$ & Makespan \\
-$T_q$ & Tardiness of truck $q$, $T_q\ge\max\{0,\,C_q-\bar d_q\}$ \\
+$C_f$ & 출고트럭 $f$의 완료 시각 \\
+$C_{\max}$ & 총 작업완료시간(makespan) \\
+$T_q$ & 트럭 $q$의 납기지연(tardiness), $T_q\ge\max\{0,\,C_q-\bar d_q\}$ \\
 \end{tabular}
 
 \medskip
 % 외부 점검 6-9: 정식화의 결정변수가 아닌 시각 기호를 보조 기호로 분리
-\noindent\textbf{Auxiliary Notation}\\[1mm]
+\noindent\textbf{보조 기호 (Auxiliary Notation)}\\[1mm]
 \begin{tabular}{@{}p{0.17\linewidth}p{0.79\linewidth}@{}}
-$A_f$, $E_d$ & Time at which the door of outbound truck $f$ becomes free after its preceding operation, and time at which all freight for destination $d$ has arrived at the door of its carrier (used in the timing rules of Section 2.2; Eqs. (10), (11), (13) and (14) express the same relations in the formulation) \\
+$A_f$, $E_d$ & 출고트럭 $f$의 도어가 앞선 작업을 완료하고 가용해지는 시각과 목적지 $d$의 화물이 운송 트럭의 도어에 모두 도착하는 시각(2.2절의 시각 계산에 사용하며, 정식화에서는 식 (10), (11), (13), (14)가 같은 관계를 나타냄) \\
 \end{tabular}
 \end{minipage}}
 \end{table}
@@ -767,7 +767,7 @@ Extended SA-RL5)에 그대로 부여하고 시간이 소진될 때까지 반복�
 동일 실행 시간 비교에서는 SA-RL5에도 GILS와 같은 고속 증분 평가기를 적용하였다. 이 경우 SA-RL5는 같은 시간에 평균 2{,}679회(S 1{,}636회, L 3{,}825회)를 반복하여 반복 1{,}000회 비교의 약 2.7배를 탐색한다. 그럼에도 GILS는 모든 규모에서 더 좋은 해를 찾았고(Gain 전체 평균 +0.52\%, $p<0.0001$), SA-RL5가 우위를 보인 인스턴스는 180개 중 1개였다(<Table~\ref{tab:fair}>). 원 논문 절차의 전체 재계산 평가기를 사용하면 격차는 +1.31\%로 커진다.
 
 \begin{table}[H]\centering
-\caption{Table 5. Budget-fairness check (20 instances $\times$ 5 replications per condition). SA-RL5 is Paper-SA-RL5 on none and Extended SA-RL5 on medium/tight. Gain (Eq.~(22)) is the mean relative objective difference of SA-RL5 from GILS-uniform (positive: GILS-uniform is better), with both methods run for 1,000 iterations (Gain vs 1,000 it.) or with SA-RL5 given the run time and the fast evaluator of GILS-uniform (Gain vs same time). SA-RL5 wins counts instances where the time-matched SA-RL5 has the better mean. Wilcoxon $p<0.0001$ in every row. Overall same-time Gain with the original full re-evaluation: +1.31\%; with time-based cooling: +0.73\% (Section 4.3).}
+\caption{Table 5. GILS-uniform versus SA-RL5 at the same number of iterations and at the same run time (20 instances $\times$ 5 replications per condition). SA-RL5 is Paper-SA-RL5 on none and Extended SA-RL5 on medium/tight. Gain is Eq.~(22); a positive Gain means that GILS-uniform found better solutions. Gain vs 1,000 it.: both methods run 1,000 iterations. Gain vs same time: SA-RL5 runs as long as GILS-uniform did, using the same fast evaluator. SA-RL5 wins: instances where SA-RL5 is better in the same-time run. Wilcoxon $p<0.0001$ in every row. In the same-time run, the overall Gain is +1.31\% with SA-RL5's original evaluator and +0.73\% when its temperature is lowered by run time instead of by iteration (Sections 4.3 and 5.1).}
 \label{tab:fair}\small
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
