@@ -47,6 +47,9 @@ class PaperSARLConfig:
     roulette_selection_prob: float = 0.20
     initial_temperature: float | None = None
     cooling_rate: float = 0.995
+    # Time-based cooling for wall-clock budgets: T(t) = T0 * ratio ** (t / time_budget_sec), so the run
+    # ends at T0 * ratio however many iterations fit in the budget (None keeps T <- cooling_rate * T).
+    final_temperature_ratio: float | None = None
     tardiness_weight: float = 0.0
     seed: int | None = None
     name: str = "Paper-SA-RL5"
@@ -89,6 +92,8 @@ def run_paper_sa_rl(
         if config.initial_temperature is not None
         else max(1.0, 0.05 * current_score)
     )
+    initial_temperature = temperature
+    time_cooling = config.final_temperature_ratio is not None and config.time_budget_sec
 
     actions = tuple(NEIGHBORHOODS)
     q_values = {
@@ -128,6 +133,9 @@ def run_paper_sa_rl(
             - q_values[(state, action)]
         )
 
+        if time_cooling:
+            elapsed = min(1.0, (time.perf_counter() - start_time) / config.time_budget_sec)
+            temperature = initial_temperature * config.final_temperature_ratio ** elapsed
         accepted = accept_by_sa(
             current_score,
             candidate_score,

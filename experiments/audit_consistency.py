@@ -50,7 +50,7 @@ TABLE_SOURCES = {  # tex label -> regenerated summaries that hold its numbers
 }
 OBJECTIVE_FILES = ["k1_results", "b1_guided_ablation", "b1_individual", "b2_component_ablation",
                    "budget_fairness", "tw_factorial", "acceptance_tuning", "compound_ratio",
-                   "timing_sequential", "budget_fairness_sequential"]
+                   "timing_sequential", "budget_fairness_sequential", "budget_fairness_timecool"]
 TABLE4_METHODS = {"VAA": "VAA", "Paper-SA-RL5": "Paper-SA-RL5-1000",
                   "Extended SA-RL5": "Extended-SA-RL5-1000", "GILS-uniform": "v2-GILS-uniform-1000"}
 
@@ -91,7 +91,8 @@ def check_summaries() -> dict[str, str]:
     text["budget_fairness"] = run(["experiments/budget_fairness.py", "summary"])
     report("summary budget_fairness", bool(text["budget_fairness"].strip()), "regenerated (no committed txt)")
     for script, committed in (("timing_rerun", "timing_sequential_summary"),
-                              ("budget_fairness_sequential", "budget_fairness_sequential_summary")):
+                              ("budget_fairness_sequential", "budget_fairness_sequential_summary"),
+                              ("budget_fairness_timecool", "budget_fairness_timecool_summary")):
         text[committed] = run([f"experiments/{script}.py", "summary"])
         same = text[committed] == (OUT / f"{committed}.txt").read_text()
         report(f"summary {committed}", same, "identical to committed file" if same else "differs from committed file")

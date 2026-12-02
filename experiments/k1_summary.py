@@ -3,6 +3,8 @@
 Reads outputs/k1_results.jsonl and prints, per cell (size x TW level):
 mean +- std objective per method, gap vs best lower bound (CP-SAT bound or
 combinatorial bound, whichever is tighter), and CP-SAT incumbent comparison.
+The CP-SAT references follow table4_delta_bo.py (article Table 4): a CP-SAT rerun in
+outputs/cpsat_rerun.jsonl that was not suspended replaces the original record.
 
 Usage:
     python experiments/k1_summary.py
@@ -25,6 +27,8 @@ from experiments.protocol import BenchmarkCell, cell_instance
 
 
 RESULTS = ROOT / "outputs" / "k1_results.jsonl"
+CPSAT_RERUN = ROOT / "outputs" / "cpsat_rerun.jsonl"
+SUSPEND_TOLERANCE = 15.0  # seconds; same rule as experiments/cpsat_rerun.py and table4_delta_bo.py
 SEARCH_METHODS = (
     "VAA",
     "Paper-SA-RL5-1000",
@@ -53,6 +57,13 @@ def main() -> None:
         key = (record["size_class"], record["tw_tightness"], record["index"])
         by_instance[key][record["method"]].append(record)
 
+    reruns: dict[tuple, list[dict]] = defaultdict(list)
+    for line in CPSAT_RERUN.read_text().splitlines():
+        if line.strip():
+            record = json.loads(line)
+            if record["wall_sec"] - record["runtime_sec"] <= SUSPEND_TOLERANCE:
+                reruns[(record["size_class"], record["tw_tightness"], record["index"])].append(record)
+
     cells = sorted({(k[0], k[1]) for k in by_instance}, key=str)
     print(
         f"{'cell':<12}{'method':<20}{'mean obj':>12}{'std':>8}{'gap_lb%':>9}"
@@ -68,7 +79,8 @@ def main() -> None:
             cell = BenchmarkCell(key[0], "uniform", key[1])
             instance = cell_instance("test", cell, key[2])
             bound = combinatorial_objective_lower_bound(instance, weight)
-            for record in by_instance[key].get("CPSAT-300", []) + by_instance[key].get("CPSAT-600", []):
+            originals = by_instance[key].get("CPSAT-300", []) + by_instance[key].get("CPSAT-600", [])
+            for record in originals + reruns.get(key, []):   # a valid rerun replaces the original reference
                 if record.get("lower_bound"):
                     bound = max(bound, record["lower_bound"])
                 if record.get("objective") is not None:

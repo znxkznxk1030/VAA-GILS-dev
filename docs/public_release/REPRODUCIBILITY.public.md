@@ -32,7 +32,7 @@ It changes no file and exits with status 1 if a check fails. (The check of the a
 
 ## Run times and the time-matched comparison
 
-The original metaheuristic runs (`k1_run.py search`) ran six jobs at once. The run times in Table 4 were re-measured one job at a time by `experiments/timing_rerun.py` (1,980 runs of VAA, SA-RL5 and VAA-GILS; every objective equals the original record), and Table 5 was rerun one job at a time by `experiments/budget_fairness_sequential.py` with these VAA-GILS times as budgets. Both files also hold runs of SA-RL5 scored with the same fast evaluator as VAA-GILS (`*-fast-*`). Table 5 of the article reports the fast-evaluator runs (`*-fast-timematch`) and gives the original-evaluator results (`*-timematch`) in its caption. Without time constraints it reproduces the reference SA-RL5 exactly (300/300 runs); with time constraints the two evaluators agree to about 1e-12, but the rounding differences change some acceptance ties, so 327 of 600 runs follow a different search path (mean difference −0.03%, no systematic direction; `outputs/sa_rl5_evaluator_check.txt`).
+The original metaheuristic runs (`k1_run.py search`) ran six jobs at once. The run times in Table 4 were re-measured one job at a time by `experiments/timing_rerun.py` (1,980 runs of VAA, SA-RL5 and VAA-GILS; every objective equals the original record), and Table 5 was rerun one job at a time by `experiments/budget_fairness_sequential.py` with these VAA-GILS times as budgets. Both files also hold runs of SA-RL5 scored with the same fast evaluator as VAA-GILS (`*-fast-*`). Table 5 of the article reports the fast-evaluator runs (`*-fast-timematch`) and gives the original-evaluator results (`*-timematch`) in its caption. SA-RL5 cools per iteration (T <- 0.995 T) as in the original paper; `experiments/budget_fairness_timecool.py` repeats the comparison with time-based cooling, T(t) = T0 (0.995^1000)^(t / budget), which ends every run at the temperature of a 1,000-iteration run. This makes SA-RL5 worse on M and L (Gain +0.73% instead of +0.52% overall), so the reported setting is the more favorable one for SA-RL5. Without time constraints it reproduces the reference SA-RL5 exactly (300/300 runs); with time constraints the two evaluators agree to about 1e-12, but the rounding differences change some acceptance ties, so 327 of 600 runs follow a different search path (mean difference −0.03%, no systematic direction; `outputs/sa_rl5_evaluator_check.txt`).
 
 ## Superseded and supplementary records
 
@@ -40,7 +40,7 @@ Nothing was deleted from the run records; records that the article no longer use
 
 | Record | Status |
 |---|---|
-| `CPSAT-300`, `CPSAT-600` in `k1_results.jsonl` | original CP-SAT runs (two at a time); superseded by `cpsat_rerun.jsonl` |
+| `CPSAT-300`, `CPSAT-600` in `k1_results.jsonl` | original CP-SAT runs (two at a time); superseded by `cpsat_rerun.jsonl`. `table4_delta_bo.py` and `k1_summary.py` use a rerun whenever one that was not suspended exists |
 | `runtime_sec` of the metaheuristics in `k1_results.jsonl` | measured with six jobs at once; Table 4 uses `timing_sequential.jsonl` |
 | `budget_fairness.jsonl`, `logs/budget_fairness.log` | original time-matched comparison (six jobs at once); superseded by `budget_fairness_sequential.jsonl` |
 | `logs/k1_results.dqn300ep.jsonl` | runs of an earlier 300-episode DQN policy, moved out of `k1_results.jsonl` when the 500-episode policy replaced it (`logs/dqn500_filter.log`) |
@@ -51,7 +51,7 @@ Nothing was deleted from the run records; records that the article no longer use
 | Log | Content |
 |---|---|
 | `pipeline.log` | timeline of the main batch (start and end of each step) |
-| `step1_acceptance.log` | acceptance-rule tuning on the tuning pool |
+| `step1_acceptance.log` | first run of the acceptance-rule tuning (2026-09-13). It was superseded: `acceptance_tuning.jsonl` holds the rerun of 2026-09-21 with the final engine, which gives the numbers in the article (greedy better on 36 of 45 instances, p = 0.0007; `python -c "from experiments.acceptance_tuning import summarize; summarize()"`) |
 | `step2_train.log`, `dqn500_train.log` | DQN training (300 and 500 episodes) |
 | `step3_search.log`, `step3_budget.log`, `dqn500_search.log`, `dqn500_budget.log` | main runs of Table 4 and Table 9 (`k1_run.py search`, `budget`) |
 | `cpsat_s20.log` | original CP-SAT runs for S instances 5–19 (45 runs, `k1_run.py cpsat_s20`), superseded like the other original CP-SAT runs |
@@ -62,6 +62,7 @@ Nothing was deleted from the run records; records that the article no longer use
 | `cpsat_rerun_S.log`, `cpsat_rerun_M.log`, `cpsat_rerun_L.log`, `cpsat_rerun_retry.log`, `cpsat_rerun_retry2.log` | full OR-Tools search log of every CP-SAT reference run; each run starts with `### START <run key>` |
 | `timing_rerun.log` | run-time re-measurement (`timing_rerun.py`) |
 | `budget_fairness_sequential.log` | time-matched comparison (Table 5) |
+| `budget_fairness_timecool.log` | time-matched comparison with time-based SA cooling (Table 5 caption) |
 
 ## Run-time outliers
 

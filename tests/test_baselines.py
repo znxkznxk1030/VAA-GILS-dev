@@ -371,3 +371,15 @@ def test_vaa_qrl_optimizes_time_window_objective() -> None:
     run_objective = run.result.makespan + run.result.total_tardiness
 
     assert run_objective <= initial_objective + 1e-9
+
+
+def test_paper_sa_rl5_time_based_cooling_runs_within_budget() -> None:
+    instance = make_toy_instance()
+    run = run_paper_sa_rl(
+        instance,
+        PaperSARLConfig(max_iterations=10**9, time_budget_sec=0.05, tardiness_weight=1.0, seed=3,
+                        fast_evaluation=True, final_temperature_ratio=0.995 ** 1000),
+    )
+    assert run.samples > 0
+    assert run.runtime_sec < 1.0
+    assert run.result.makespan > 0

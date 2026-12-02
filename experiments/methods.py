@@ -123,7 +123,7 @@ def _extended_sa_rl(iterations: int, fast: bool = False) -> MethodFn:
     return method
 
 
-def _sa_rl_timematch(extended: bool, fast: bool = False) -> MethodFn:
+def _sa_rl_timematch(extended: bool, fast: bool = False, time_cooling: bool = False) -> MethodFn:
     """SA-RL5 given a wall-clock budget instead of an iteration count.
 
     Budget-fairness check: `budget_sec` is the runtime that v2-GILS-uniform-1000
@@ -144,6 +144,8 @@ def _sa_rl_timematch(extended: bool, fast: bool = False) -> MethodFn:
                 seed=seed,
                 name="Extended-SA-RL5" if extended else "Paper-SA-RL5",
                 fast_evaluation=fast,
+                # time-based cooling ends at the temperature of a 1,000-iteration run (0.995 ** 1000)
+                final_temperature_ratio=0.995 ** 1000 if time_cooling else None,
             ),
         )
         return {
@@ -337,6 +339,8 @@ METHOD_REGISTRY: dict[str, MethodFn] = {
     "Extended-SA-RL5-fast-1000": _extended_sa_rl(1000, fast=True),
     "Paper-SA-RL5-fast-timematch": _sa_rl_timematch(extended=False, fast=True),
     "Extended-SA-RL5-fast-timematch": _sa_rl_timematch(extended=True, fast=True),
+    "Paper-SA-RL5-fast-timecool-timematch": _sa_rl_timematch(extended=False, fast=True, time_cooling=True),
+    "Extended-SA-RL5-fast-timecool-timematch": _sa_rl_timematch(extended=True, fast=True, time_cooling=True),
     "VAA-QRL-50": _vaa_qrl(50),
     "VAA-QRL-300": _vaa_qrl(300),
     "VAA-QRL-1000": _vaa_qrl(1000),

@@ -21,7 +21,7 @@ Test set: 3 sizes (S, M, L) × 3 time-constraint levels (none, medium, tight) ×
 | M with time constraints | CP-SAT finds feasible solutions in 600 s without proving optimality; VAA-GILS is 0.12–0.26% below them on average |
 | L | CP-SAT returns no feasible solution within 600 s; VAA-GILS needs about 1.4 s |
 | Mean run time of VAA-GILS | S 0.06 s, M 0.30 s, L 1.37 s |
-| SA-RL5 given the same run time and the same fast evaluator as VAA-GILS | the SA-RL5 objective is 0.52% higher on average, and SA-RL5 is better on 1 of the 180 instances (1.31% and 0 of 180 with its original evaluator) |
+| SA-RL5 given the same run time and the same fast evaluator as VAA-GILS | the SA-RL5 objective is 0.52% higher on average, and SA-RL5 is better on 1 of the 180 instances (1.31% and 0 of 180 with its original evaluator; 0.73% and 3 of 180 when its cooling follows the time budget) |
 
 CP-SAT references: 300 s for all 20 S instances per level, 600 s for 2 M and 2 L instances per level.
 
@@ -50,7 +50,7 @@ python experiments/audit_consistency.py   # regenerates all summaries and checks
 | Result in the article | Raw results (`outputs/`) | Summary | Experiment |
 |---|---|---|---|
 | Table 4, Section 5.1 | `k1_results.jsonl`, `cpsat_rerun.jsonl`, `timing_sequential.jsonl` (run times) | `table4_delta_bo.py`, `k1_summary.py`, `k1_stats.py`, `timing_rerun.py summary` | `k1_run.py`, `cpsat_rerun.py`, `timing_rerun.py` |
-| Table 5 (time-matched comparison) | `budget_fairness_sequential.jsonl` | `budget_fairness_sequential.py summary` | `budget_fairness_sequential.py` |
+| Table 5 (time-matched comparison) | `budget_fairness_sequential.jsonl`, `budget_fairness_timecool.jsonl` (caption: time-based cooling) | `budget_fairness_sequential.py summary`, `budget_fairness_timecool.py summary` | `budget_fairness_sequential.py`, `budget_fairness_timecool.py` |
 | Table 6, Figure 5 (operator sets) | `b1_guided_ablation.jsonl` | `b1_summary.py`, `make_figures.py` | `b1_run.py` |
 | Table 7 (engine components) | `b2_component_ablation.jsonl` | `b2_summary.py` | `b2_run.py` |
 | Table 8 (individual operators) | `b1_individual.jsonl` | `b1_individual_summary.py` | `b1_individual_run.py` |
@@ -78,6 +78,7 @@ Run every script from the repository root, e.g. `python -m experiments.k1_summar
 | `Extended-SA-RL5-1000` | Extended SA-RL5 (medium and tight time constraints) |
 | `*-SA-RL5-timematch` | time-matched comparison (Table 5) |
 | `*-SA-RL5-fast-1000`, `*-SA-RL5-fast-timematch` | SA-RL5 scored with the fast evaluator of VAA-GILS (Table 5; `*-fast-1000` checks that both evaluators give the same results) |
+| `*-SA-RL5-fast-timecool-timematch` | as `*-fast-timematch`, with the temperature following the time budget (Table 5 caption) |
 | `v2-GILS-uniform-1000` | **VAA-GILS with uniform operator selection (proposed default)** |
 | `v2-GILS-1000`, `v2-GILS-dqn-1000` | tabular Q-learning and DQN selection (ablation) |
 | `v2-GILS-{generic,critical,full}-1000` | operator-set ablation (Table 6) |
