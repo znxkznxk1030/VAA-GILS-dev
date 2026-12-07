@@ -364,7 +364,8 @@ CP-SAT 모형에서는 big-$M$ 제약 대신 조건부 제약(enforcement litera
 % R2-6, R2-7: 납기지연을 선형 제약으로 정의
 각 트럭의 납기지연은 완료 시각이 연성 납기를 초과한 시간으로, 다음의 선형 제약으로 나타낸다.
 \[T_q\ge C_q-\bar d_q,\quad T_q\ge0\quad\forall q\in I\cup F\]
-목적식이 $T_q$를 최소화하므로 최적해에서는 $T_q=\max\{0,C_q-\bar d_q\}$가 된다. 목적식은
+% 지도교수 검토 #5: λ=0이면 성립하지 않으므로 조건을 밝힘
+$\lambda>0$인 경우 목적식이 납기지연을 최소화하므로 최적해에서는 $T_q=\max\{0,C_q-\bar d_q\}$가 성립한다. 목적식은
 \[\min\ J=C_{\max}+\lambda\sum_{q\in I\cup F}T_q \qquad (16)\]
 % R2-8: λ 값은 실험 설정(4.3절)으로 옮김
 $\lambda$는 납기지연 한 단위 시간에 부과하는 벌점 계수(penalty coefficient)로, 총 작업완료시간과 납기 준수 사이의
@@ -618,7 +619,8 @@ GILS-tabular와 GILS-DQN의 학습 정책은 제거 실험 목적으로만 평�
 % R1-2, R1-3: 용어 통일과 학술체 교정
 모든 실험에서 납기지연 벌점 계수는 $\lambda=1$을 사용한다. 이 값은 조정 집합에서 $\lambda\in\{0,0.25,0.5,1,2,4,8\}$을 비교한 결과(5.4절)에 따라 정하였으며, 시간 제약이 없는 none 조건에서는 납기지연이 0이므로 $\lambda$가 결과에 영향을 주지 않는다. 제안 방법의 수락 규칙은 조정 집합에서 SA(Kirkpatrick 등, 1983) 수락 규칙과 비교하여 정하였다. 비교한 SA 규칙은 초기 온도 $T_0=\max\{1,0.05\,J(s_0)\}$, 기하 냉각 $T\leftarrow0.995\,T$, 재시작 시 재가열(reheating)을 사용한다. 45개 인스턴스 중 36개에서 탐욕적 규칙이 더 좋은 해를 찾아(양측 Wilcoxon 검정, $p=0.0007$) 이를 채택하였고, 시험 집합(test set)에서도 SA 수락 규칙을 추가하면 해가 유의하게 악화되었다(<Table~\ref{tab:b2}>). 비교 방법의 구조와 설정값은 <Table~\ref{tab:base}>에 정리하였다.
 % R2-10: SA-RL5 설정값의 출처 구분(원 논문 값과 본 연구 설정)
-SA-RL5의 상태 경계, 보상, 연산자 선택 방식은 원 논문을 따랐으며, 원 논문에 값이 제시되지 않은 학습률, 할인율, 선택 확률, 초기 온도와 냉각률은 본 연구가 실험 전에 정하였으며 별도로 조정하지 않았다(<Table~\ref{tab:base}>). 반복 횟수로 비교하는 <Table~\ref{tab:main}>와 요인실험(5.5절, 부록 A)에서는 평가기가 결과에 영향을 주지 않으므로 SA-RL5를 원 논문 절차의 전체 재계산 평가기로 실행하고, 실행 시간이 결과를 좌우하는 동일 실행 시간 비교(<Table~\ref{tab:fair}>)에서만 GILS와 같은 고속 증분 평가기를 적용하였다. 두 평가기는 600개 해에서 같은 목적값을 주었으며, 반복 1{,}000회 결과는 무제약 조건에서 완전히 같았고 시간 제약 조건에서는 평균 $-0.03$\%로 차이가 유의하지 않았다($p=0.31$). 동일 실행 시간 비교에서도 SA-RL5의 냉각은 원 논문과 같이 반복마다 적용하였다($T\leftarrow0.995\,T$). 예산이 끝날 때 반복 1{,}000회와 같은 온도에 이르도록 냉각을 실행 시간에 맞추면 GILS와의 격차가 +0.52\%에서 +0.73\%로 오히려 커져, 반복 기준 냉각이 SA-RL5에 더 유리하였다(<Table~\ref{tab:fair}>).
+SA-RL5의 상태 경계, 보상, 연산자 선택 방식은 원 논문을 따랐으며, 원 논문에 값이 제시되지 않은 학습률, 할인율, 선택 확률, 초기 온도와 냉각률은 본 연구가 실험 전에 정하였으며 별도로 조정하지 않았다(<Table~\ref{tab:base}>). % 지도교수 검토 #1: 평가기가 결과에 영향을 주지 않는다는 단정을 피함
+반복 횟수를 기준으로 비교하는 <Table~\ref{tab:main}>와 요인실험(5.5절, 부록 A)에서는 원 논문 해법의 구현 방식을 유지하기 위해 SA-RL5를 전체 재계산 평가기로 실행하였다. 반면 평가기의 계산 효율이 탐색 횟수에 직접 영향을 미치는 동일 실행 시간 비교(<Table~\ref{tab:fair}>)에서는 공정한 비교를 위해 SA-RL5에도 GILS와 동일한 고속 증분 평가기를 적용하였다. 두 평가기는 600개 해에서 같은 목적값을 주었으며, 반복 1{,}000회 결과는 무제약 조건에서 완전히 같았고 시간 제약 조건에서는 평균 $-0.03$\%로 차이가 유의하지 않았다($p=0.31$). 동일 실행 시간 비교에서도 SA-RL5의 냉각은 원 논문과 같이 반복마다 적용하였다($T\leftarrow0.995\,T$). 예산이 끝날 때 반복 1{,}000회와 같은 온도에 이르도록 냉각을 실행 시간에 맞추면 GILS와의 격차가 +0.52\%에서 +0.73\%로 오히려 커져, 반복 기준 냉각이 SA-RL5에 더 유리하였다(<Table~\ref{tab:fair}>).
 
 \begin{table}[H]\centering
 % R2-10: 3장의 구조 비교 표(투고본 Table 2)를 옮기고 비교 방법의 설정값을 추가
@@ -764,10 +766,10 @@ Extended SA-RL5)에 그대로 부여하고 시간이 소진될 때까지 반복�
 여기서 $\varPi$는 표의 각 행에 해당하는 시험 인스턴스의 집합(규모별 60개, 전체 180개)이고, $\bar J_{\mathrm{SA}}(\pi)$와 $\bar J_{\mathrm{GILS}}(\pi)$는 인스턴스 $\pi$에서 SA-RL5와 GILS-uniform이 얻은 5회 반복 실행의 평균 목적값이다. GILS-uniform은 연산자를 균등한 확률로 선택하는 제안 방법의 기본 설정이다. SA-RL5는 원 모델의 해법으로, 원 모델이 납기를 다루지 않으므로 none 조건에서는 원 논문 해법의 재구현(Paper-SA-RL5)을, medium과 tight 조건에서는 목적식을 식 (16)으로 확장한 Extended SA-RL5를 사용한다(4.3절). Gain은 두 가지 실행 설정에서 각각 계산한다. 하나는 두 방법을 모두 반복 1{,}000회로 실행한 경우(<Table~\ref{tab:fair}>의 Gain vs 1{,}000 it. 열)이고, 다른 하나는 SA-RL5에 GILS-uniform이 실제로 사용한 실행 시간을 똑같이 부여한 경우(Gain vs same time 열)이다. 식 (16)의 목적식은 최소화하므로 목적값이 작을수록 좋은 해이다. 따라서 Gain이 양수이면 SA-RL5의 목적값이 GILS-uniform보다 크다는 것, 즉 GILS-uniform이 더 좋은 해를 찾았음을 뜻한다. 예를 들어 전체 평균 Gain +1.10\%는 반복 1{,}000회에서 SA-RL5의 목적값이 GILS-uniform보다 평균 1.10\% 크다는 의미이다. 반복 실행의 평균을 인스턴스별로 먼저 구하는 것은 Wilcoxon 검정의 단위(인스턴스당 값 하나)와 일치시키기 위함이다. 이 절의 첫 문단에서 보고한 VAA 대비, SA-RL5 대비 격차와 <Table~\ref{tab:tweff}>, <Table~A1>의 vs VAA, vs SA-RL5 열도 같은 식에서 SA-RL5 자리에 해당 비교 방법을 대입하여 계산한다.
 
 % Table 5를 고속 평가기 결과로 바꿈(원 평가기 결과는 캡션)
-동일 실행 시간 비교에서는 SA-RL5에도 GILS와 같은 고속 증분 평가기를 적용하였다. 이 경우 SA-RL5는 같은 시간에 평균 2{,}679회(S 1{,}636회, L 3{,}825회)를 반복하여 반복 1{,}000회 비교의 약 2.7배를 탐색한다. 그럼에도 GILS는 모든 규모에서 더 좋은 해를 찾았고(Gain 전체 평균 +0.52\%, $p<0.0001$), SA-RL5가 우위를 보인 인스턴스는 180개 중 1개였다(<Table~\ref{tab:fair}>). 원 논문 절차의 전체 재계산 평가기를 사용하면 격차는 +1.31\%로 커진다.
+동일 실행 시간 비교에서는 SA-RL5에도 GILS와 같은 고속 증분 평가기를 적용하였다. 이 경우 SA-RL5는 동일한 실행 시간 동안 평균 2{,}679회(S 1{,}636회, M 2{,}574회, L 3{,}825회)의 반복 탐색을 수행하였으며, 이는 기존 1{,}000회 반복 설정의 약 2.7배에 해당한다. 그럼에도 GILS는 모든 규모에서 더 좋은 해를 찾았고(Gain 전체 평균 +0.52\%, $p<0.0001$), SA-RL5가 우위를 보인 인스턴스는 180개 중 1개였다(<Table~\ref{tab:fair}>). 원 논문 절차의 전체 재계산 평가기를 사용하면 격차는 +1.31\%로 커진다.
 
 \begin{table}[H]\centering
-\caption{Table 5. GILS-uniform versus SA-RL5 at the same number of iterations and at the same run time (20 instances $\times$ 5 replications per condition). SA-RL5 is Paper-SA-RL5 on none and Extended SA-RL5 on medium/tight. Gain is Eq.~(22); a positive Gain means that GILS-uniform found better solutions. Gain vs 1,000 it.: both methods run 1,000 iterations. Gain vs same time: SA-RL5 runs as long as GILS-uniform did, using the same fast evaluator. SA-RL5 wins: instances where SA-RL5 is better in the same-time run. Wilcoxon $p<0.0001$ in every row. In the same-time run, the overall Gain is +1.31\% with SA-RL5's original evaluator and +0.73\% when its temperature is lowered by run time instead of by iteration (Sections 4.3 and 5.1).}
+\caption{Table 5. GILS-uniform versus SA-RL5 at the same number of iterations and at the same run time (20 instances $\times$ 5 replications per condition). SA-RL5 is Paper-SA-RL5 on none and Extended SA-RL5 on medium/tight. Gain is Eq.~(22); a positive Gain means that GILS-uniform found better solutions. Gain vs 1,000 it.: both methods run 1,000 iterations. Gain vs same time: SA-RL5 runs as long as GILS-uniform did, using the same fast evaluator. SA-RL5 wins: the number of instances for which SA-RL5 achieves a lower mean objective value over five replications under the same runtime budget. The two-sided Wilcoxon signed-rank test on paired per-instance replication means yields $p<0.0001$ for all size groups and the overall comparison. In the same-time run, the overall Gain is +1.31\% with SA-RL5's original evaluator and +0.73\% when its temperature is lowered by run time instead of by iteration (Sections 4.3 and 5.1).}
 \label{tab:fair}\small
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -973,8 +975,8 @@ $\delta=0.35$ & 1.282 & 12.043 & +1.97 & +0.80\\
 제안 방법의 목적값은 조건별 평균으로 VAA보다 0.7--6.4\%, SA-RL5보다 0.5--1.8\% 작다. SA-RL5와의 차이는 크지 않으나, 그 의미는 조건마다 다르다.
 % R1-2: 용어 첫 등장 병기와 통일
 정확해법(exact method)이 제한시간 안에 좋은 해를 내지 못하는 조건에서 차이가 가장 뚜렷하다. 중형 시간 제약 조건에서
-균등 선택 GILS는 0.5초 안에 인스턴스별 평균으로 600초 CP-SAT 기준해와 같거나 더 좋은 해를 찾았다(<Table~\ref{tab:main}>의 M-medium
-$-$0.26\%, M-tight $-$0.12\%). 다만 이 조건의 인스턴스는 두 개뿐이고 기준해의 최적성이 증명되지 않았으므로
+% 지도교수 검토 #6: 재측정한 평균 실행 시간에 맞추고 평균을 상한처럼 쓰지 않음
+균등 선택 GILS는 약 0.3초의 평균 실행 시간으로 CP-SAT 기준해보다 평균 0.12--0.26\% 낮은 목적값을 얻었다(<Table~\ref{tab:main}>). 다만 이 조건의 인스턴스는 두 개뿐이고 기준해의 최적성이 증명되지 않았으므로
 % R1-3: 구어체를 학술체로
 절대적인 해 품질의 근거로 사용하기는 어렵다.
 
@@ -1006,7 +1008,7 @@ VAA-GILS에서 제외하였다(3장, <Table~\ref{tab:b2}>).
 % R2-14: 결과마다 연구의 의의(학술, 실무, 방법론)를 서술하고 주요 가정이 실제 운영에 미치는 영향을 구체화
 본 연구는 부분 하역된 병행 트럭이 운송 트럭으로 전환된 뒤 다른 트럭에서 오는 이송 화물을 기다려야 하고, 이 대기가 트럭별 도착 시각 및 연성 납기와 결합하면서 지연이 공유 목적지를 따라 전파되는 구조를 MILP와 CP-SAT 모형으로 정식화하였다. 이 모형은 서로 독립적으로 발전해 온 시간 제약 크로스도킹 연구와 부분 하역 병행 트럭 연구를 연결하며, 한 트럭의 지연이 여러 운송 트럭의 납기지연으로 이어지는 과정을 의사결정에 직접 반영할 수 있게 한다는 점에서 의의가 있다.
 
-소형 조건과 중형 무제약 조건에서 VAA-GILS의 목적값은 CP-SAT 기준해 대비 평균 0.11--0.23\% 높았으며, 최적성이 증명된 소형 무제약 조건의 20개 인스턴스에서는 최적해 대비 평균 격차가 0.23\%였다. 반면 중형 시간 제약 조건에서는 CP-SAT 기준해보다 평균 0.12--0.26\% 낮은 목적값을 얻었다(조건당 2개 인스턴스, 기준해의 최적성은 미증명). CP-SAT가 600초 안에 실행 가능해를 찾지 못한 대형 조건에서도 약 1.4초 안에 VAA와 SA-RL5보다 좋은 해를 제공하였다. 실행 시간을 동일하게 설정한 비교에서도 VAA-GILS는 SA-RL5보다 일관되게 우수하였다. 이는 도착 예약 정보가 주어지는 크로스도크에서, 정확해법으로 기준해를 구할 수 있는 규모에서는 그에 근접하거나 더 좋은 해를, 정확해법을 적용하기 어려운 규모에서는 수 초 안에 비교 방법보다 좋은 해를 제공할 수 있음을 뜻한다. 계산 시간이 짧으므로 도착 정보가 바뀔 때 계획을 다시 세우는 운영에도 활용될 수 있다. 또한 요인실험에서 도착 분산 폭의 증가는 주로 총 작업완료시간을 증가시키는 반면, 납기 여유의 감소는 주로 총 납기지연을 증가시키는 것으로 나타났다. 따라서 운영자는 도착 예약 간격과 납기 설정을 서로 다른 성과 지표에 작용하는 관리 수단으로 다룰 수 있으며, $\lambda$로 두 지표 사이의 선호를 조정할 수 있다.
+소형 조건과 중형 무제약 조건에서 VAA-GILS의 목적값은 CP-SAT 기준해 대비 평균 0.11--0.23\% 높았으며, 최적성이 증명된 소형 무제약 조건의 20개 인스턴스에서는 최적해 대비 평균 격차가 0.23\%였다. 반면 중형 시간 제약 조건에서는 CP-SAT 기준해보다 평균 0.12--0.26\% 낮은 목적값을 얻었다(조건당 2개 인스턴스, 기준해의 최적성은 미증명). CP-SAT가 600초 안에 실행 가능해를 찾지 못한 대형 조건에서도 평균 약 1.4초의 실행 시간으로 VAA와 SA-RL5보다 좋은 해를 제공하였다. 실행 시간을 동일하게 설정한 비교에서도 VAA-GILS는 SA-RL5보다 일관되게 우수하였다. 이는 도착 예약 정보가 주어지는 크로스도크에서, 정확해법으로 기준해를 구할 수 있는 규모에서는 그에 근접하거나 더 좋은 해를, 정확해법을 적용하기 어려운 규모에서는 수 초 안에 비교 방법보다 좋은 해를 제공할 수 있음을 뜻한다. 계산 시간이 짧으므로 도착 정보가 바뀔 때 계획을 다시 세우는 운영에도 활용될 수 있다. 또한 요인실험에서 도착 분산 폭의 증가는 주로 총 작업완료시간을 증가시키는 반면, 납기 여유의 감소는 주로 총 납기지연을 증가시키는 것으로 나타났다. 따라서 운영자는 도착 예약 간격과 납기 설정을 서로 다른 성과 지표에 작용하는 관리 수단으로 다룰 수 있으며, $\lambda$로 두 지표 사이의 선호를 조정할 수 있다.
 
 제거 실험은 성능이 유도 연산자, 하강 탐색, 섭동 재시작으로 이루어진 탐색 구조에서 비롯되며, 학습 기반 연산자 선택과 확률적 수락 규칙은 이 환경에서 실용적 이득을 주지 않아 최종 알고리즘은 탐욕적 수락 규칙을 사용한다. 이는 병목을 직접 겨냥하는 문제 특화 연산자의 효과를 확인하는 동시에, 학습 기반 선택 정책의 효과는 같은 엔진과 같은 반복 횟수의 균등 선택과 비교하여 평가해야 한다는 방법론적 시사점을 준다.
 
