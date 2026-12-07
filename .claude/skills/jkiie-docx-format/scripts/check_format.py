@@ -42,7 +42,8 @@ def main(path, show_all=False):
     paras = list(PARA.finditer(d))
     texts = [text(m.group(0)) for m in paras]
     ref_start = next((i for i, t in enumerate(texts) if t.strip() == '참고문헌'), len(paras))
-    ai_note = {i for i, t in enumerate(texts) if t.startswith('본 논문의 작성 과정에서 저자는 생성형 AI')}
+    # end notes after the appendix (AI use, code and data availability) are single-spaced like the submitted version
+    ai_note = {i for i, t in enumerate(texts) if t.startswith(('본 논문의 작성 과정에서 저자는 생성형 AI', '본 연구의 코드, 인스턴스 생성 규칙'))}
 
     eq_numbers, table_caps, fig_caps = [], [], []
     for i, m in enumerate(paras):
